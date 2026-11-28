@@ -45,9 +45,9 @@ void main() {
   vec2 uv = (p - uFloorRect.xy) / uFloorRect.zw;
   if (uFloorRot > 0.5) uv = vec2(uv.y, 1.0 - uv.x);
   // pebbles sit under deep water: soften, calm the contrast, mute colour
-  vec3 floorCol = texture(uFloor, uv, 1.1).rgb;
+  vec3 floorCol = texture(uFloor, uv, 2.6).rgb;
   vec3 local = textureLod(uFloor, uv, 6.0).rgb;
-  floorCol = mix(local, floorCol, 0.62);
+  floorCol = mix(local, floorCol, 0.45);
   floorCol = mix(floorCol, vec3(dot(floorCol, vec3(0.333))), 0.25);
   float c = caustic(p / 260.0 + vec2(2.0, 7.0), uTime * 0.35);
   c = c * 0.75 + caustic(p / 170.0 - vec2(3.0), uTime * 0.27 + 4.0) * 0.35;

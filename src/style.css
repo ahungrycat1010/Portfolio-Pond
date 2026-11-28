@@ -1,4 +1,9 @@
+@property --title-from { syntax: '<color>'; inherits: true; initial-value: #fdfaf8; }
+@property --title-to { syntax: '<color>'; inherits: true; initial-value: #f39ab8; }
+
 :root {
+  --title-from: #fdfaf8;
+  --title-to: #f39ab8;
   --ink: #eaf4f1;
   --ink-soft: rgba(234, 244, 241, 0.78);
   --glow: rgba(2, 20, 23, 0.55);
@@ -9,6 +14,8 @@
 }
 
 body.day {
+  --title-from: #22524a;
+  --title-to: #c9577f;
   --ink: #1d4740;
   --ink-soft: rgba(29, 71, 64, 0.82);
   --glow: rgba(235, 248, 241, 0.7);
@@ -18,6 +25,8 @@ body.day {
 }
 
 body.rose {
+  --title-from: #fffafb;
+  --title-to: #ff9cbf;
   --ink: #fbeaf0;
   --ink-soft: rgba(251, 234, 240, 0.8);
   --glow: rgba(52, 22, 36, 0.5);
@@ -27,6 +36,8 @@ body.rose {
 }
 
 body.rose.day {
+  --title-from: #5b2d3d;
+  --title-to: #d4467a;
   --ink: #5b2d3d;
   --ink-soft: rgba(91, 45, 61, 0.82);
   --glow: rgba(255, 240, 244, 0.72);
@@ -104,12 +115,17 @@ body.fallback {
   font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 500;
   font-style: italic;
-  font-size: clamp(2.6rem, 8vw, 5.6rem);
-  letter-spacing: 0.01em;
-  line-height: 1;
-  color: var(--ink);
-  text-shadow: 0 0 28px var(--glow), 0 1px 2px var(--glow);
-  transition: color var(--fade) ease, text-shadow var(--fade) ease;
+  font-size: clamp(3.6rem, 12.5vw, 9.5rem);
+  letter-spacing: 0.005em;
+  line-height: 1.05;
+  padding: 0 0.08em 0.06em;
+  color: var(--title-from);
+  background: linear-gradient(100deg, var(--title-from) 22%, var(--title-to) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 22px var(--glow)) drop-shadow(0 1px 1px var(--glow));
+  transition: filter var(--fade) ease, --title-from var(--fade) ease, --title-to var(--fade) ease;
 }
 
 .welcome p {

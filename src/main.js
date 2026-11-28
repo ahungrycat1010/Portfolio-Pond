@@ -118,22 +118,22 @@ async function loadTexture(file, wrap = gl.CLAMP_TO_EDGE) {
 // ------------------------------------------------------------------ palettes
 const PAL = {
   night: {
-    deep: [0.02, 0.14, 0.16], depthMix: 0.56, floorLight: 0.62, caustic: [0.55, 0.88, 0.9], causticAmt: 0.3,
+    deep: [0.09, 0.22, 0.23], depthMix: 0.8, floorLight: 0.6, caustic: [0.55, 0.88, 0.9], causticAmt: 0.3,
     surface: [0.03, 0.19, 0.21], surfaceMix: 0.1, spec: [0.55, 0.85, 0.88], specAmt: 0.35,
     light: [0.68, 0.8, 0.84], shadow: [0.0, 0.03, 0.04], shadowAmt: 0.42, vignette: [0.0, 0.05, 0.06], vigAmt: 0.72,
   },
   day: {
-    deep: [0.6, 0.81, 0.73], depthMix: 0.44, floorLight: 0.92, caustic: [1.0, 1.0, 0.9], causticAmt: 0.45,
+    deep: [0.6, 0.79, 0.72], depthMix: 0.72, floorLight: 0.9, caustic: [1.0, 1.0, 0.9], causticAmt: 0.45,
     surface: [0.84, 0.93, 0.88], surfaceMix: 0.2, spec: [1, 1, 1], specAmt: 0.4,
     light: [1.02, 1.02, 1.0], shadow: [0.1, 0.25, 0.22], shadowAmt: 0.32, vignette: [0.44, 0.64, 0.57], vigAmt: 0.42,
   },
   roseNight: {
-    deep: [0.22, 0.1, 0.15], depthMix: 0.5, floorLight: 0.62, caustic: [1.0, 0.76, 0.84], causticAmt: 0.32,
+    deep: [0.28, 0.14, 0.2], depthMix: 0.78, floorLight: 0.6, caustic: [1.0, 0.76, 0.84], causticAmt: 0.32,
     surface: [0.33, 0.15, 0.22], surfaceMix: 0.14, spec: [1.0, 0.82, 0.88], specAmt: 0.35,
     light: [0.82, 0.72, 0.78], shadow: [0.06, 0.0, 0.03], shadowAmt: 0.4, vignette: [0.09, 0.02, 0.05], vigAmt: 0.7,
   },
   roseDay: {
-    deep: [0.82, 0.55, 0.63], depthMix: 0.6, floorLight: 0.8, caustic: [1.0, 0.88, 0.9], causticAmt: 0.32,
+    deep: [0.83, 0.58, 0.66], depthMix: 0.74, floorLight: 0.82, caustic: [1.0, 0.88, 0.9], causticAmt: 0.32,
     surface: [0.93, 0.76, 0.81], surfaceMix: 0.22, spec: [1, 0.97, 0.98], specAmt: 0.38,
     light: [1.0, 0.95, 0.97], shadow: [0.32, 0.1, 0.17], shadowAmt: 0.32, vignette: [0.66, 0.4, 0.48], vigAmt: 0.45,
   },

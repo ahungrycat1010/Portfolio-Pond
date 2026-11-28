@@ -17,19 +17,85 @@
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body class="night">
-    <canvas id="pond" aria-hidden="true"></canvas>
+    <header id="top" class="hero">
+      <canvas id="pond" aria-hidden="true"></canvas>
+      <div class="welcome">
+        <h1>hi, I’m Callista</h1>
+        <p>welcome to my web portfolio where I show you my interests from finance, vibecoding to my hobbies</p>
+      </div>
+      <nav id="pills" class="pills" aria-label="Pond links"></nav>
+    </header>
 
-    <main class="welcome">
-      <h1>hi, I’m Callista</h1>
-      <p>welcome to my web portfolio where I show you my interests from finance, vibecoding to my hobbies</p>
+    <main class="content">
+      <!-- Placeholder copy: replace the cards below with your own projects, notes and hobbies. -->
+      <section id="projects" class="section" aria-labelledby="projects-title">
+        <p class="eyebrow">01</p>
+        <h2 id="projects-title">projects</h2>
+        <p class="lede">Things I’ve built, analysed and shipped.</p>
+        <div class="cards">
+          <article class="card">
+            <span class="tag">vibecoding</span>
+            <h3>This koi pond</h3>
+            <p>My homepage: a WebGL pond with AI-generated koi that bend as they swim, built by vibecoding with Claude and Higgsfield.</p>
+          </article>
+          <article class="card">
+            <span class="tag">finance</span>
+            <h3>Project title</h3>
+            <p>A sentence about what it is, what you did and what you learned.</p>
+          </article>
+          <article class="card">
+            <span class="tag">coming soon</span>
+            <h3>Project title</h3>
+            <p>A sentence about what it is, what you did and what you learned.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="market-views" class="section" aria-labelledby="market-title">
+        <p class="eyebrow">02</p>
+        <h2 id="market-title">market views</h2>
+        <p class="lede">Notes on what I’m watching in markets, and why.</p>
+        <div class="cards">
+          <article class="card">
+            <span class="tag">note</span>
+            <h3>Headline of your view</h3>
+            <p>Your thesis in two or three lines: what you think, the data behind it, and what would change your mind.</p>
+          </article>
+          <article class="card">
+            <span class="tag">note</span>
+            <h3>Headline of your view</h3>
+            <p>Your thesis in two or three lines: what you think, the data behind it, and what would change your mind.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="beyond-finance" class="section" aria-labelledby="beyond-title">
+        <p class="eyebrow">03</p>
+        <h2 id="beyond-title">beyond finance</h2>
+        <p class="lede">The things I love when I’m not looking at markets.</p>
+        <ul class="chips">
+          <li>vibecoding</li>
+          <li>hobby</li>
+          <li>hobby</li>
+          <li>hobby</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <a href="https://www.linkedin.com/in/callista-ramadhany-396b6b395" target="_blank" rel="noopener noreferrer">say hi on linkedin ↗</a>
+        <a href="#top">back to the pond ↑</a>
+      </footer>
     </main>
 
-    <div id="pills" class="pills"></div>
+    <button id="down" class="down" type="button" aria-label="Scroll down to the next section">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
 
     <noscript>
       <p class="noscript"><a href="https://www.linkedin.com/in/callista-ramadhany-396b6b395">Find me on LinkedIn</a></p>
     </noscript>
 
+    <script type="module" src="./src/page.js"></script>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

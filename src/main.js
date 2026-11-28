@@ -1,10 +1,18 @@
 import * as S from './shaders.js';
 
 const LINKEDIN = 'https://www.linkedin.com/in/callista-ramadhany-396b6b395';
-const PILL_LABELS = ['linkedin ↗', 'connect with me ↗', 'say hi ↗'];
-const PILL_KOI = ['kohaku', 'tancho', 'skyblue'];
+// koi that carry little pill tags: external LinkedIn links + jumps to page sections
+const PILLS = [
+  { koi: 'kohaku', label: 'linkedin ↗', href: LINKEDIN },
+  { koi: 'tancho', label: 'connect with me ↗', href: LINKEDIN },
+  { koi: 'skyblue', label: 'say hi ↗', href: LINKEDIN },
+  { koi: 'gold', label: 'projects ↓', href: '#projects' },
+  { koi: 'pink', label: 'market views ↓', href: '#market-views' },
+  { koi: 'platinum', label: 'beyond finance ↓', href: '#beyond-finance' },
+];
 
 const canvas = document.getElementById('pond');
+const hero = document.getElementById('top');
 const pillLayer = document.getElementById('pills');
 const asset = (p) => new URL(`pond/${p}`, document.baseURI).href;
 
@@ -31,21 +39,30 @@ if (!gl) {
 }
 
 function fallback() {
-  document.body.classList.add('fallback');
-  document.body.style.backgroundImage = `url(${asset('floor.webp')})`;
-  const a = makePill(PILL_LABELS[0]);
-  a.classList.add('on');
-  a.style.transform = `translate3d(${innerWidth / 2}px, ${innerHeight * 0.78}px, 0) translate(-50%, -50%)`;
+  hero.classList.add('fallback');
+  hero.style.backgroundImage = `url(${asset('floor.webp')})`;
+  const w = hero.clientWidth, h = hero.clientHeight;
+  PILLS.forEach((p, i) => {
+    const a = makePill(p);
+    a.classList.add('on');
+    const x = w * (0.2 + (i % 3) * 0.3), y = h * (i < 3 ? 0.2 : 0.8);
+    a.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+  });
 }
 
-function makePill(label) {
+function makePill({ label, href }) {
   const a = document.createElement('a');
   a.className = 'pill';
-  a.href = LINKEDIN;
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
+  a.href = href;
   a.textContent = label;
-  a.setAttribute('aria-label', `Callista on LinkedIn (${label.replace(' ↗', '')})`);
+  if (href.startsWith('http')) {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.setAttribute('aria-label', `Callista on LinkedIn (${label.replace(' ↗', '')})`);
+  } else {
+    a.classList.add('pill-section');
+    a.setAttribute('aria-label', `Jump to ${label.replace(' ↓', '')}`);
+  }
   pillLayer.appendChild(a);
   return a;
 }
@@ -177,7 +194,7 @@ async function start() {
 
   // ---------------------------------------------------------------- state
   let W = 0, H = 0, dpr = 1;
-  let quality = Math.min(innerWidth, innerHeight) < 700 ? 0.85 : 1;
+  let quality = Math.min(hero.clientWidth, hero.clientHeight) < 700 ? 0.85 : 1;
   let sceneFB = null, sceneTex = null;
   const floorRect = [0, 0, 1, 1];
   let floorRot = 0;
@@ -229,8 +246,8 @@ async function start() {
 
   // ---------------------------------------------------------------- layout
   function resize() {
-    W = innerWidth;
-    H = innerHeight;
+    W = hero.clientWidth;
+    H = hero.clientHeight;
     dpr = Math.min(devicePixelRatio || 1, 2) * quality;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -291,10 +308,11 @@ async function start() {
       });
     }
     firstLayout = false;
+    const hr = hero.getBoundingClientRect();
     const r = [...welcome.children].map((c) => c.getBoundingClientRect());
     textRect = {
-      l: Math.min(...r.map((q) => q.left)) - 12, r: Math.max(...r.map((q) => q.right)) + 12,
-      t: Math.min(...r.map((q) => q.top)) - 14, b: Math.max(...r.map((q) => q.bottom)) + 14,
+      l: Math.min(...r.map((q) => q.left)) - hr.left - 12, r: Math.max(...r.map((q) => q.right)) - hr.left + 12,
+      t: Math.min(...r.map((q) => q.top)) - hr.top - 14, b: Math.max(...r.map((q) => q.bottom)) - hr.top + 14,
     };
   }
 
@@ -359,31 +377,40 @@ async function start() {
     }
   }
 
+  // pointer position inside the pond (the page can be scrolled)
+  const local = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
   canvas.addEventListener('pointermove', (e) => {
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
+    [pointer.x, pointer.y] = local(e);
     pointer.touch = e.pointerType !== 'mouse';
     if (!pointer.touch || pointer.down) pointer.t = time;
   });
   canvas.addEventListener('pointerdown', (e) => {
-    pointer.down = { x: e.clientX, y: e.clientY, t: performance.now() };
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
+    [pointer.x, pointer.y] = local(e);
+    pointer.down = { x: pointer.x, y: pointer.y, t: performance.now() };
     pointer.touch = e.pointerType !== 'mouse';
   });
   canvas.addEventListener('pointerup', (e) => {
     const d = pointer.down;
     pointer.down = null;
-    if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 14 && performance.now() - d.t < 600) tap(e.clientX, e.clientY);
+    const [x, y] = local(e);
+    if (d && Math.hypot(x - d.x, y - d.y) < 14 && performance.now() - d.t < 600) tap(x, y);
   });
   canvas.addEventListener('pointercancel', () => (pointer.down = null));
   canvas.addEventListener('pointerleave', () => (pointer.t = -99));
-  addEventListener('resize', resize);
+  let lastSize = '';
+  new ResizeObserver(() => {
+    const size = `${hero.clientWidth}x${hero.clientHeight}`;
+    if (size !== lastSize && lastSize) resize();
+    lastSize = size;
+  }).observe(hero);
 
-  // pills: a few koi carry a little LinkedIn tag
-  PILL_KOI.forEach((name, i) => {
-    const k = koi.find((q) => q.m.name === name) || koi[i];
-    const a = makePill(PILL_LABELS[i]);
+  // pills: a few koi carry little tags (LinkedIn, and jumps to page sections)
+  PILLS.forEach((p, i) => {
+    const k = koi.find((q) => q.m.name === p.koi) || koi[i];
+    const a = makePill(p);
     a.addEventListener('pointerenter', () => (k.hold = true));
     a.addEventListener('pointerleave', () => (k.hold = false));
     a.addEventListener('focus', () => (k.hold = true));
@@ -656,12 +683,31 @@ async function start() {
     drawSprites(lotus, pal, false);
   }
 
+  const placed = [];
   function placePills() {
+    placed.length = 0;
     for (const k of koi) {
       if (!k.pill) continue;
+      if (!k.pillW) {
+        k.pillW = k.pill.offsetWidth || 90;
+        k.pillH = k.pill.offsetHeight || 24;
+      }
       const Wd = k.L * (k.m.h / k.m.w);
-      const x = clamp(k.x, 50, W - 50);
-      const y = clamp(k.y - Wd * 0.62 - 12, 16, H - 16);
+      const x = clamp(k.x, k.pillW / 2 + 8, W - k.pillW / 2 - 8);
+      let y = k.y - Wd * 0.62 - 12;
+      // tags never sit on top of each other: slide this one clear of earlier ones
+      for (let pass = 0; pass < 3; pass++) {
+        let moved = false;
+        for (const o of placed) {
+          const gapX = (k.pillW + o.w) / 2 + 6, gapY = (k.pillH + o.h) / 2 + 4;
+          if (Math.abs(x - o.x) < gapX && Math.abs(y - o.y) < gapY) {
+            y = o.y + (y >= o.y ? gapY : -gapY);
+            moved = true;
+          }
+        }
+        if (!moved) break;
+      }
+      y = clamp(y, 16, H - 16);
       k.pill.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
       // keep the welcome words clear: tags duck out while passing under them
       const over = textRect && x > textRect.l && x < textRect.r && y > textRect.t && y < textRect.b;
@@ -669,8 +715,10 @@ async function start() {
         k.pillHidden = over;
         k.pill.classList.toggle('hide', over);
       }
+      if (!over) placed.push({ x, y, w: k.pillW, h: k.pillH });
     }
   }
+
 
   // adaptive resolution: drop pixel density if frames run long
   let slowFrames = 0, frameCount = 0;
@@ -708,16 +756,28 @@ async function start() {
     adapt(ms);
   }
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) cancelAnimationFrame(raf);
-    else {
+  // only animate while the pond is on screen and the tab is visible
+  let onScreen = true, running = true;
+  function updateRunning() {
+    const should = onScreen && !document.hidden;
+    if (should === running) return;
+    running = should;
+    if (should) {
       last = performance.now();
       raf = requestAnimationFrame(frame);
-    }
-  });
+    } else cancelAnimationFrame(raf);
+  }
+  document.addEventListener('visibilitychange', updateRunning);
+  new IntersectionObserver(([e]) => {
+    onScreen = e.isIntersecting;
+    updateRunning();
+  }).observe(hero);
 
   resize();
-  document.fonts?.ready.then(() => resize());
+  document.fonts?.ready.then(() => {
+    koi.forEach((k) => (k.pillW = 0));
+    resize();
+  });
   // let the koi settle into natural poses before the first paint
   for (let i = 0; i < 30; i++) stepKoi(1 / 30, 1);
   raf = requestAnimationFrame((t) => {

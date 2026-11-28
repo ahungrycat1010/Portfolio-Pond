@@ -9,7 +9,8 @@
   --glow: rgba(2, 20, 23, 0.55);
   --pill-bg: rgba(10, 40, 44, 0.42);
   --pill-line: rgba(234, 244, 241, 0.32);
-  --bg: #062a2f;
+  --bg: #0f2c2d;
+  --card: rgba(234, 244, 241, 0.06);
   --fade: 2.4s;
 }
 
@@ -21,7 +22,8 @@ body.day {
   --glow: rgba(235, 248, 241, 0.7);
   --pill-bg: rgba(240, 250, 245, 0.5);
   --pill-line: rgba(29, 71, 64, 0.25);
-  --bg: #a9d6c6;
+  --bg: #b2d8ca;
+  --card: rgba(255, 255, 255, 0.4);
 }
 
 body.rose {
@@ -32,7 +34,8 @@ body.rose {
   --glow: rgba(52, 22, 36, 0.5);
   --pill-bg: rgba(70, 30, 48, 0.4);
   --pill-line: rgba(251, 234, 240, 0.32);
-  --bg: #4a2a3a;
+  --bg: #3a2130;
+  --card: rgba(251, 234, 240, 0.06);
 }
 
 body.rose.day {
@@ -43,7 +46,8 @@ body.rose.day {
   --glow: rgba(255, 240, 244, 0.72);
   --pill-bg: rgba(255, 244, 247, 0.5);
   --pill-line: rgba(91, 45, 61, 0.25);
-  --bg: #ecc3cb;
+  --bg: #e4b6c1;
+  --card: rgba(255, 255, 255, 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -56,30 +60,57 @@ body.rose.day {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
 html,
 body {
   margin: 0;
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
+  overscroll-behavior-y: none;
 }
 
 body {
   background: var(--bg);
   color: var(--ink);
   font-family: 'Nunito', system-ui, sans-serif;
-  transition: background-color var(--fade) ease;
+  transition: background-color var(--fade) ease, color var(--fade) ease;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
 
+/* ---------------------------------------------------------------- pond hero */
+.hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* melt the pond into the page below */
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14vh;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+  pointer-events: none;
+  transition: background var(--fade) ease;
+}
+
 #pond {
-  position: fixed;
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
-  touch-action: none;
+  touch-action: pan-y; /* vertical swipes scroll the page; taps still reach the pond */
   cursor: default;
   opacity: 0;
   transition: opacity 1.6s ease;
@@ -89,7 +120,7 @@ body {
   opacity: 1;
 }
 
-body.fallback {
+.hero.fallback {
   background-color: var(--bg);
   background-position: center;
   background-size: cover;
@@ -97,7 +128,7 @@ body.fallback {
 }
 
 .welcome {
-  position: fixed;
+  position: absolute;
   inset: 0;
   display: grid;
   place-content: center;
@@ -141,10 +172,11 @@ body.fallback {
 }
 
 .pills {
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
+  z-index: 1;
 }
 
 .pill {
@@ -169,6 +201,11 @@ body.fallback {
   transition: opacity 1.2s ease, background-color var(--fade) ease, color var(--fade) ease;
 }
 
+/* section jumps get a faint pink tint so they read differently from LinkedIn */
+.pill-section {
+  border-color: color-mix(in srgb, var(--title-to) 55%, transparent);
+}
+
 .pill.on {
   opacity: 0.92;
 }
@@ -184,6 +221,180 @@ body.fallback {
   opacity: 1;
   outline: none;
   box-shadow: 0 0 0 2px var(--pill-line);
+}
+
+/* ---------------------------------------------------------------- content */
+.content {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 4vh 24px 18vh;
+}
+
+.section {
+  padding: 12vh 0 6vh;
+  scroll-margin-top: 2vh;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  color: var(--ink-soft);
+}
+
+.section h2 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2.6rem, 7vw, 4.8rem);
+  line-height: 1.05;
+  padding: 0 0.06em 0.06em 0;
+  display: inline-block;
+  background: linear-gradient(100deg, var(--title-from) 10%, var(--title-to) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: --title-from var(--fade) ease, --title-to var(--fade) ease;
+}
+
+.lede {
+  margin: 0.6rem 0 2.4rem;
+  max-width: 46ch;
+  font-weight: 300;
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 18px;
+}
+
+.card {
+  padding: 22px 22px 24px;
+  border-radius: 20px;
+  border: 1px solid var(--pill-line);
+  background: var(--card);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background-color var(--fade) ease, border-color var(--fade) ease, transform 0.4s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+.card h3 {
+  margin: 0.9rem 0 0.45rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+.card p {
+  margin: 0;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 10px 4px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--title-to) 55%, transparent);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 8px 16px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-line);
+  background: var(--card);
+  font-size: 0.95rem;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 10vh;
+  padding-top: 24px;
+  border-top: 1px solid var(--pill-line);
+  font-size: 0.9rem;
+}
+
+.footer a,
+.content a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--pill-line);
+}
+
+.footer a:hover,
+.footer a:focus-visible {
+  border-bottom-color: var(--title-to);
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- down arrow */
+.down {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--pill-line);
+  background: var(--pill-bg);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  cursor: pointer;
+  animation: bob 2.8s ease-in-out infinite;
+  transition: opacity 0.5s ease, background-color var(--fade) ease, color var(--fade) ease, border-color var(--fade) ease;
+}
+
+.down:hover,
+.down:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--pill-line);
+}
+
+.down.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .down { animation: none; }
 }
 
 .noscript {

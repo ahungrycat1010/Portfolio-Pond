@@ -20,6 +20,10 @@ const SYMBOLS = {
   usdhkd: { symbol: 'HKD=X', name: 'USD/HKD', kind: 'fx' },
   brent: { symbol: 'BZ=F', name: 'Brent crude', kind: 'oil' },
   wti: { symbol: 'CL=F', name: 'WTI crude', kind: 'oil' },
+  shel: { symbol: 'SHEL.L', name: 'Shell', kind: 'equity' },
+  xle: { symbol: 'XLE', name: 'US Energy Select (XLE)', kind: 'equity' },
+  bae: { symbol: 'BA.L', name: 'BAE Systems', kind: 'equity' },
+  ita: { symbol: 'ITA', name: 'US Aerospace & Defense (ITA)', kind: 'equity' },
 };
 
 async function fetchQuote(key, { symbol, name, kind }) {

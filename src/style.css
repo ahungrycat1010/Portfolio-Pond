@@ -425,6 +425,99 @@ body {
   .down { animation: none; }
 }
 
+/* ---------------------------------------------------------------- projects */
+.card-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 0.9rem;
+}
+
+.card-link.soon {
+  color: var(--ink-soft);
+  font-style: italic;
+  font-size: 0.85rem;
+}
+
+.comps > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.comps > summary::-webkit-details-marker {
+  display: none;
+}
+
+.comps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.comps-head h3 {
+  margin-bottom: 0.45rem;
+}
+
+.chev {
+  flex: none;
+  margin-top: 0.4rem;
+  padding: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--pill-line);
+  transition: transform 0.4s ease;
+}
+
+.comps[open] .chev {
+  transform: rotate(180deg);
+}
+
+.comps > summary:focus-visible {
+  outline: none;
+}
+
+.comps > summary:focus-visible .chev {
+  box-shadow: 0 0 0 3px var(--pill-line);
+}
+
+/* opened, the competitions box widens to the full row */
+.comps[open] {
+  grid-column: 1 / -1;
+}
+
+.comp-list {
+  display: grid;
+  gap: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comp {
+  padding: 18px 0;
+  border-top: 1px solid var(--pill-line);
+}
+
+.comp-meta {
+  margin: 0 !important;
+  font-size: 0.72rem !important;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.comp h4 {
+  margin: 0.35rem 0 0.4rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.comp p {
+  max-width: 80ch;
+}
+
 /* ---------------------------------------------------------------- market views */
 .markets-status {
   display: inline-flex;
@@ -585,14 +678,27 @@ body.day .chg.is-down::first-letter { color: #c04848; }
   color: var(--ink-soft);
 }
 
-.card.oil {
+.card.industrials {
   margin-top: 18px;
 }
 
-.oil-rows {
+.ind-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   column-gap: 28px;
+}
+
+.ind-group h4 {
+  margin: 0.4rem 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--title-to);
+}
+
+.ind-group .mnote {
+  margin-bottom: 8px;
 }
 
 .subhead {

@@ -7,7 +7,6 @@ export const COUNTRIES = [
   {
     id: 'id',
     name: 'Indonesia',
-    flag: '🇮🇩',
     index: 'jkse',
     fx: 'usdidr',
     rate: {
@@ -22,7 +21,6 @@ export const COUNTRIES = [
   {
     id: 'uk',
     name: 'United Kingdom',
-    flag: '🇬🇧',
     index: 'ftse',
     fx: 'gbpusd',
     rate: {
@@ -38,7 +36,6 @@ export const COUNTRIES = [
   {
     id: 'hk',
     name: 'Hong Kong',
-    flag: '🇭🇰',
     index: 'hsi',
     fx: 'usdhkd',
     rate: {
@@ -95,5 +92,21 @@ export const DECISIONS = [
   },
 ];
 
-export const OIL_NOTE =
-  'Brent sets the price for most of Asia and Europe; WTI is the US benchmark. Indonesia imports oil, so a higher price weighs on the rupiah and the fuel-subsidy bill, while the UK feels it through energy bills and inflation.';
+// The industrials piece: three segments, two lines each.
+export const INDUSTRIALS = [
+  {
+    name: 'Oil',
+    rows: [['Brent', 'brent'], ['WTI', 'wti']],
+    note: 'Brent prices most of Asia and Europe; WTI is the US benchmark. Indonesia imports oil, so a higher price weighs on the rupiah and the fuel-subsidy bill.',
+  },
+  {
+    name: 'Energy',
+    rows: [['UK', 'shel'], ['US sector', 'xle']],
+    note: 'Producers’ shares tend to follow the oil price, cushioning portfolios when energy costs bite elsewhere.',
+  },
+  {
+    name: 'Defence',
+    rows: [['UK', 'bae'], ['US sector', 'ita']],
+    note: 'Rising defence budgets in Europe and conflict in the Middle East keep orders and valuations elevated.',
+  },
+];

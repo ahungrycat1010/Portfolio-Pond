@@ -2,7 +2,7 @@
 // scripts/update-markets.mjs on a schedule) plus hand-curated rates and
 // decisions from market-notes.js. FX falls back to Frankfurter (ECB rates,
 // callable straight from the browser) when the data file is more than a day old.
-import { COUNTRIES, DECISIONS, OIL_NOTE } from './market-notes.js';
+import { COUNTRIES, DECISIONS, INDUSTRIALS } from './market-notes.js';
 
 const root = document.getElementById('markets');
 const status = document.getElementById('markets-status');
@@ -27,6 +27,10 @@ const ago = (ms) => {
 function fmtPrice(q) {
   if (q.kind === 'fx') return q.price >= 100 ? q.price.toLocaleString('en-GB', { maximumFractionDigits: 0 }) : q.price.toFixed(4);
   if (q.kind === 'oil') return `$${q.price.toFixed(2)}`;
+  if (q.kind === 'equity') {
+    if (q.currency === 'GBp') return `${q.price.toLocaleString('en-GB', { maximumFractionDigits: 0 })}p`;
+    return `${q.currency === 'USD' ? '$' : ''}${q.price.toFixed(2)}`;
+  }
   return q.price.toLocaleString('en-GB', { maximumFractionDigits: 0 });
 }
 
@@ -80,7 +84,7 @@ function render(data) {
   const q = (k) => (data.quotes[k] ? { ...data.quotes[k], key: k } : null);
   const countries = COUNTRIES.map((c) => `
     <article class="card market">
-      <h3><span class="flag" aria-hidden="true">${c.flag}</span>${c.name}</h3>
+      <h3>${c.name}</h3>
       ${row('Stocks', q(c.index))}
       ${row('FX', q(c.fx))}
       ${rateRow(c.rate)}
@@ -88,10 +92,15 @@ function render(data) {
     </article>`).join('');
 
   const oil = `
-    <article class="card market oil">
-      <h3><span class="flag" aria-hidden="true">🛢️</span>Oil</h3>
-      <div class="oil-rows">${row('Brent', q('brent'))}${row('WTI', q('wti'))}</div>
-      <p class="mnote">${OIL_NOTE}</p>
+    <article class="card market industrials">
+      <h3>Industrials</h3>
+      <div class="ind-grid">${INDUSTRIALS.map((g) => `
+        <div class="ind-group">
+          <h4>${g.name}</h4>
+          ${g.rows.map(([label, key]) => row(label, q(key))).join('')}
+          <p class="mnote">${g.note}</p>
+        </div>`).join('')}
+      </div>
     </article>`;
 
   const byCountry = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]));
@@ -99,7 +108,7 @@ function render(data) {
     .sort((a, b) => b.date.localeCompare(a.date))
     .map((d) => `
       <li class="decision">
-        <div class="dmeta"><span class="flag" aria-hidden="true">${byCountry[d.country].flag}</span>
+        <div class="dmeta">
           <span>${byCountry[d.country].name}</span><span class="dot">·</span><time datetime="${d.date}">${fmtDate(d.date)}</time></div>
         <h4>${d.title}</h4>
         <p>${d.body} <a href="${d.source}" target="_blank" rel="noopener noreferrer">source ↗</a></p>

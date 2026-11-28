@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "art": "python3 scripts/fix_fins.py && python3 scripts/process_art.py"
+    "art": "python3 scripts/fix_fins.py && python3 scripts/process_art.py",
+    "markets": "node scripts/update-markets.mjs"
   },
   "devDependencies": {
     "vite": "^6.3.5"

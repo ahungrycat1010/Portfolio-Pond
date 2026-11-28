@@ -202,6 +202,7 @@ uniform float uDay;
 uniform float uMoonPulse;
 uniform vec3 uVignette;
 uniform float uVignetteAmt;
+uniform float uVeil;         // 0 on the pond front page .. 1 while reading below
 uniform vec4 uCalm;          // centre.xy, radii.xy of the welcome text
 out vec4 o;
 
@@ -267,6 +268,8 @@ void main() {
   // a calm, softly hazed patch of water behind the welcome words
   vec2 cq = (p - uCalm.xy) / max(uCalm.zw, vec2(1.0));
   col = mix(col, uSurface, exp(-dot(cq, cq) * 1.6) * 0.28);
+
+  col = mix(col, uSurface, uVeil * 0.32);
 
   // vignette
   vec2 q = (p / uRes - 0.5) * vec2(uRes.x / max(uRes.y, 1.0), 1.0);

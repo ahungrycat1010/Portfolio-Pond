@@ -1,5 +1,6 @@
-// Page-level behaviour that works with or without WebGL: the floating
-// "next section" arrow pinned to the bottom of the screen.
+// The floating arrow pinned to the bottom of the screen: it steps down
+// through the sections, and at the bottom of the page turns around to take
+// you back up to the pond.
 const down = document.getElementById('down');
 const stops = ['projects', 'market-views', 'beyond-finance'].map((id) => document.getElementById(id));
 
@@ -8,16 +9,28 @@ function nextStop() {
   return stops.find((s) => s.getBoundingClientRect().top > edge) || null;
 }
 
+const atEnd = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+let upMode = false;
+
 down.addEventListener('click', () => {
+  if (upMode) {
+    document.getElementById('top').scrollIntoView({ block: 'start' });
+    return;
+  }
   const target = nextStop();
   if (target) target.scrollIntoView({ block: 'start' });
+  else scrollTo({ top: document.documentElement.scrollHeight });
 });
 
-// at the very bottom there is nowhere left to go, so the arrow bows out
 function update() {
-  const atEnd = !nextStop() && innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-  down.classList.toggle('gone', atEnd);
+  const up = !nextStop() && atEnd();
+  if (up === upMode) return;
+  upMode = up;
+  down.classList.toggle('up', up);
+  down.setAttribute('aria-label', up ? 'Back to the top of the page' : 'Scroll down to the next section');
 }
 addEventListener('scroll', update, { passive: true });
 addEventListener('resize', update);
+// sections grow once market data loads, so re-check when the page changes size
+new ResizeObserver(update).observe(document.body);
 update();

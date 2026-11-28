@@ -17,13 +17,14 @@
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body class="night">
+    <canvas id="pond" aria-hidden="true"></canvas>
+    <nav id="pills" class="pills" aria-label="Pond links"></nav>
+
     <header id="top" class="hero">
-      <canvas id="pond" aria-hidden="true"></canvas>
       <div class="welcome">
         <h1>hi, I’m Callista</h1>
         <p>welcome to my web portfolio where I show you my interests from finance, vibecoding to my hobbies</p>
       </div>
-      <nav id="pills" class="pills" aria-label="Pond links"></nav>
     </header>
 
     <main class="content">
@@ -54,19 +55,9 @@
       <section id="market-views" class="section" aria-labelledby="market-title">
         <p class="eyebrow">02</p>
         <h2 id="market-title">market views</h2>
-        <p class="lede">Notes on what I’m watching in markets, and why.</p>
-        <div class="cards">
-          <article class="card">
-            <span class="tag">note</span>
-            <h3>Headline of your view</h3>
-            <p>Your thesis in two or three lines: what you think, the data behind it, and what would change your mind.</p>
-          </article>
-          <article class="card">
-            <span class="tag">note</span>
-            <h3>Headline of your view</h3>
-            <p>Your thesis in two or three lines: what you think, the data behind it, and what would change your mind.</p>
-          </article>
-        </div>
+        <p class="lede">Stocks, FX, oil, rates and the decisions moving them in Indonesia, the UK and Hong Kong.</p>
+        <p id="markets-status" class="markets-status" aria-live="polite">loading market data…</p>
+        <div id="markets" class="markets"></div>
       </section>
 
       <section id="beyond-finance" class="section" aria-labelledby="beyond-title">
@@ -97,5 +88,6 @@
 
     <script type="module" src="./src/page.js"></script>
     <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/markets.js"></script>
   </body>
 </html>

@@ -194,7 +194,7 @@ async function start() {
 
   // ---------------------------------------------------------------- state
   let W = 0, H = 0, dpr = 1;
-  let quality = Math.min(hero.clientWidth, hero.clientHeight) < 700 ? 0.85 : 1;
+  let quality = Math.min(innerWidth, innerHeight) < 700 ? 0.85 : 1;
   let sceneFB = null, sceneTex = null;
   const floorRect = [0, 0, 1, 1];
   let floorRot = 0;
@@ -246,8 +246,8 @@ async function start() {
 
   // ---------------------------------------------------------------- layout
   function resize() {
-    W = hero.clientWidth;
-    H = hero.clientHeight;
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
     dpr = Math.min(devicePixelRatio || 1, 2) * quality;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -402,10 +402,10 @@ async function start() {
   canvas.addEventListener('pointerleave', () => (pointer.t = -99));
   let lastSize = '';
   new ResizeObserver(() => {
-    const size = `${hero.clientWidth}x${hero.clientHeight}`;
+    const size = `${canvas.clientWidth}x${canvas.clientHeight}`;
     if (size !== lastSize && lastSize) resize();
     lastSize = size;
-  }).observe(hero);
+  }).observe(canvas);
 
   // pills: a few koi carry little tags (LinkedIn, and jumps to page sections)
   PILLS.forEach((p, i) => {
@@ -672,7 +672,12 @@ async function start() {
     gl.uniform1f(V.uMoonPulse, reduced ? 0 : (Math.sin(time * 0.8) * 0.5 + 0.5) * 0.25);
     gl.uniform3fv(V.uVignette, pal.vignette);
     gl.uniform1f(V.uVignetteAmt, pal.vigAmt);
-    if (textRect) gl.uniform4f(V.uCalm, (textRect.l + textRect.r) / 2, (textRect.t + textRect.b) / 2, (textRect.r - textRect.l) * 0.62, (textRect.b - textRect.t) * 0.85);
+    // the water is fixed behind the whole page: the calm patch follows the
+    // welcome words as they scroll away, and a soft veil settles over the
+    // pond while reading the sections below
+    const sy = scrollY;
+    if (textRect) gl.uniform4f(V.uCalm, (textRect.l + textRect.r) / 2, (textRect.t + textRect.b) / 2 - sy, (textRect.r - textRect.l) * 0.62, (textRect.b - textRect.t) * 0.85);
+    gl.uniform1f(V.uVeil, clamp(sy / (H * 0.8), 0, 1));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     // 3. things floating on the surface
@@ -684,8 +689,17 @@ async function start() {
   }
 
   const placed = [];
+  let pillsAway = false;
   function placePills() {
     placed.length = 0;
+    // tags belong to the pond's front page; they slip away once you scroll
+    const away = scrollY > H * 0.35;
+    if (away !== pillsAway) {
+      pillsAway = away;
+      pillLayer.classList.toggle('away', away);
+    }
+    if (away) return;
+    const sy = scrollY;
     for (const k of koi) {
       if (!k.pill) continue;
       if (!k.pillW) {
@@ -710,7 +724,7 @@ async function start() {
       y = clamp(y, 16, H - 16);
       k.pill.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
       // keep the welcome words clear: tags duck out while passing under them
-      const over = textRect && x > textRect.l && x < textRect.r && y > textRect.t && y < textRect.b;
+      const over = textRect && x > textRect.l && x < textRect.r && y + sy > textRect.t && y + sy < textRect.b;
       if (over !== k.pillHidden) {
         k.pillHidden = over;
         k.pill.classList.toggle('hide', over);
@@ -757,9 +771,9 @@ async function start() {
   }
 
   // only animate while the pond is on screen and the tab is visible
-  let onScreen = true, running = true;
+  let running = true;
   function updateRunning() {
-    const should = onScreen && !document.hidden;
+    const should = !document.hidden;
     if (should === running) return;
     running = should;
     if (should) {
@@ -768,10 +782,6 @@ async function start() {
     } else cancelAnimationFrame(raf);
   }
   document.addEventListener('visibilitychange', updateRunning);
-  new IntersectionObserver(([e]) => {
-    onScreen = e.isIntersecting;
-    updateRunning();
-  }).observe(hero);
 
   resize();
   document.fonts?.ready.then(() => {

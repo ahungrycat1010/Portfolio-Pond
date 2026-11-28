@@ -1,0 +1,15 @@
+{
+  "name": "portfolio-pond",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "art": "python3 scripts/fix_fins.py && python3 scripts/process_art.py"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}

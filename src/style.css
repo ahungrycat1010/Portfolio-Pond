@@ -1,0 +1,182 @@
+:root {
+  --ink: #eaf4f1;
+  --ink-soft: rgba(234, 244, 241, 0.78);
+  --glow: rgba(2, 20, 23, 0.55);
+  --pill-bg: rgba(10, 40, 44, 0.42);
+  --pill-line: rgba(234, 244, 241, 0.32);
+  --bg: #062a2f;
+  --fade: 2.4s;
+}
+
+body.day {
+  --ink: #1d4740;
+  --ink-soft: rgba(29, 71, 64, 0.82);
+  --glow: rgba(235, 248, 241, 0.7);
+  --pill-bg: rgba(240, 250, 245, 0.5);
+  --pill-line: rgba(29, 71, 64, 0.25);
+  --bg: #a9d6c6;
+}
+
+body.rose {
+  --ink: #fbeaf0;
+  --ink-soft: rgba(251, 234, 240, 0.8);
+  --glow: rgba(52, 22, 36, 0.5);
+  --pill-bg: rgba(70, 30, 48, 0.4);
+  --pill-line: rgba(251, 234, 240, 0.32);
+  --bg: #4a2a3a;
+}
+
+body.rose.day {
+  --ink: #5b2d3d;
+  --ink-soft: rgba(91, 45, 61, 0.82);
+  --glow: rgba(255, 240, 244, 0.72);
+  --pill-bg: rgba(255, 244, 247, 0.5);
+  --pill-line: rgba(91, 45, 61, 0.25);
+  --bg: #ecc3cb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --fade: 0.4s; }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Nunito', system-ui, sans-serif;
+  transition: background-color var(--fade) ease;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+#pond {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: default;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+#pond.ready {
+  opacity: 1;
+}
+
+body.fallback {
+  background-color: var(--bg);
+  background-position: center;
+  background-size: cover;
+  background-blend-mode: soft-light;
+}
+
+.welcome {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.9rem;
+  padding: 0 24px;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.welcome h1 {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-style: italic;
+  font-size: clamp(2.6rem, 8vw, 5.6rem);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow: 0 0 28px var(--glow), 0 1px 2px var(--glow);
+  transition: color var(--fade) ease, text-shadow var(--fade) ease;
+}
+
+.welcome p {
+  margin: 0;
+  max-width: 34ch;
+  font-weight: 300;
+  font-size: clamp(1rem, 2.3vw, 1.22rem);
+  line-height: 1.55;
+  letter-spacing: 0.015em;
+  color: var(--ink-soft);
+  text-shadow: 0 0 18px var(--glow), 0 1px 1px var(--glow);
+  transition: color var(--fade) ease, text-shadow var(--fade) ease;
+}
+
+.pills {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 4px 10px 5px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-line);
+  background: var(--pill-bg);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  pointer-events: auto;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 1.2s ease, background-color var(--fade) ease, color var(--fade) ease;
+}
+
+.pill.on {
+  opacity: 0.92;
+}
+
+.pill.on.hide {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.35s;
+}
+
+.pill:hover,
+.pill:focus-visible {
+  opacity: 1;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pill-line);
+}
+
+.noscript {
+  position: fixed;
+  bottom: 24px;
+  width: 100%;
+  text-align: center;
+}
+
+.noscript a {
+  color: var(--ink);
+}

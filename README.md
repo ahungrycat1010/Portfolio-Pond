@@ -1,1 +1,37 @@
 # Portfolio-Pond
+
+Callista's homepage: a calm, full-screen koi pond rendered in WebGL2.
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # static site in dist/
+```
+
+## What's in the pond
+
+- **Water**: the pebble floor seen through gently swelling water, with light caustics, refraction, ripples where you tap and a soft vignette.
+- **Koi**: ten varieties (kohaku, sanke, showa, tancho, gold, platinum, pink, sky blue, shusui, kujaku). Each photo is wrapped on a bending mesh, so the body curves as it swims and the fins sway. Fins and tails fade to about 40% opacity at their tips.
+- **Life**: koi wander and pass under the welcome text, gather around the cursor (or your finger) and scatter when you tap. Lily pads drift, lotus blooms ride the pads and petals float across the pond.
+- **LinkedIn**: three koi carry small pill links. A pill hides while it passes under the words, and its koi slows down when you hover the pill.
+- **Secrets**: tap the moon's reflection to switch between night (deep teal) and day (milky jade). Tap a lotus five times to turn the pond rose quartz, and five more times to switch it back.
+- **Phones and accessibility**: rendering resolution drops automatically if frames run slow, and the animation pauses in background tabs. With *prefers-reduced-motion* on, everything slows down. Without WebGL2 the page shows a static floor and a LinkedIn link.
+
+## Art
+
+The pieces in `public/pond/` were generated with Higgsfield, seen from directly above. Raw sheets are kept out of git in `art-src/`.
+
+- Model: Nano Banana 2 at 2k. GPT Image 2.6 needs a paid Higgsfield plan.
+- Generated as four sprite sheets: two sheets of five koi, one sheet of pads, lotus and petals, and the floor.
+- Koi backgrounds were removed with Higgsfield's background remover. The plants were keyed from a black background.
+
+`npm run art` re-cuts the sheets into trimmed, compressed `.webp` files and writes `public/pond/manifest.json`. That file holds each koi's spine and body measurements, which the shader uses to tell body from fins. Each step lives in its own script:
+
+- `scripts/fix_fins.py` repairs fins the background remover lost.
+- `scripts/process_art.py` crops, fades the fins and writes the WebP files.
+
+## Code
+
+- `src/main.js`: loading, simulation (koi steering, floating things, taps) and render passes.
+- `src/shaders.js`: floor and caustics, the bending koi mesh, sprites and the water surface.
+- `src/style.css`: the welcome text and pills for night, day and rose.

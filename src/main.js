@@ -1,6 +1,7 @@
 import * as S from './shaders.js';
 
 const LINKEDIN = 'https://www.linkedin.com/in/callista-ramadhany-396b6b395';
+const GITHUB = 'https://github.com/ahungrycat1010';
 // koi that carry little pill tags: external LinkedIn links + jumps to page sections
 const PILLS = [
   { koi: 'kohaku', label: 'linkedin ↗', href: LINKEDIN },
@@ -9,6 +10,7 @@ const PILLS = [
   { koi: 'gold', label: 'projects ↓', href: '#projects' },
   { koi: 'pink', label: 'market views ↓', href: '#market-views' },
   { koi: 'platinum', label: 'beyond finance ↓', href: '#beyond-finance' },
+  { koi: 'shusui', label: 'github ↗', href: GITHUB },
 ];
 
 const canvas = document.getElementById('pond');
@@ -58,7 +60,8 @@ function makePill({ label, href }) {
   if (href.startsWith('http')) {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
-    a.setAttribute('aria-label', `Callista on LinkedIn (${label.replace(' ↗', '')})`);
+    const site = href.includes('github.com') ? 'GitHub' : 'LinkedIn';
+    a.setAttribute('aria-label', `Callista on ${site} (${label.replace(' ↗', '')})`);
   } else {
     a.classList.add('pill-section');
     a.setAttribute('aria-label', `Jump to ${label.replace(' ↓', '')}`);

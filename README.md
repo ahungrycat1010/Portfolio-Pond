@@ -19,16 +19,10 @@ npm run build    # static site in dist/
 
 ## Art
 
-The pieces in `public/pond/` were generated with Higgsfield, seen from directly above. Raw sheets are kept out of git in `art-src/`.
+The pieces in `public/pond/` were generated with Higgsfield, seen from directly above. Raw images are kept out of git in `art-src/`.
 
-- Model: Nano Banana 2 at 2k. GPT Image 2.6 needs a paid Higgsfield plan.
-- Generated as four sprite sheets: two sheets of five koi, one sheet of pads, lotus and petals, and the floor.
-- Koi backgrounds were removed with Higgsfield's background remover. The plants were keyed from a black background.
-
-`npm run art` re-cuts the sheets into trimmed, compressed `.webp` files and writes `public/pond/manifest.json`. That file holds each koi's spine and body measurements, which the shader uses to tell body from fins. Each step lives in its own script:
-
-- `scripts/fix_fins.py` repairs fins the background remover lost.
-- `scripts/process_art.py` crops, fades the fins and writes the WebP files.
+- **Koi**: GPT Image 2.6, high quality, 2k, transparent background, one image per variety (`scripts/gen_koi_v2.sh`). `scripts/process_koi_v2.py` trims each one, fades fins and tails to about 40% at the tips, saves compressed `.webp` files and writes the body and fin measurements into `public/pond/manifest.json` for the shader.
+- **Pads, lotus, petals and floor**: Nano Banana 2 at 2k, generated as sprite sheets and cut up by `scripts/process_art.py`. The plants were keyed from a black background.
 
 ## Code
 

@@ -280,7 +280,7 @@ async function start() {
 
     const portrait = H > W;
     const small = Math.min(W, H) < 600;
-    unit = clamp(Math.sqrt(W * H) * (small ? 0.24 : 0.23), 120, 330);
+    unit = clamp(Math.sqrt(W * H) * (small ? 0.27 : 0.26), 130, 370);
     moon.x = W * (portrait ? 0.78 : 0.8);
     moon.y = H * (portrait ? 0.14 : 0.2);
     moon.r = clamp(Math.min(W, H) * 0.04, 16, 34);

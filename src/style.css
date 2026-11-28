@@ -89,6 +89,8 @@ body {
   height: 100vh;
   height: 100svh;
   overflow: hidden;
+  /* taps pass through to the pond underneath */
+  pointer-events: none;
 }
 
 /* the water sits behind the whole page and stays put while you scroll */

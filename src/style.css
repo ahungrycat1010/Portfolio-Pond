@@ -196,6 +196,8 @@ body {
   text-decoration: none;
   pointer-events: auto;
   will-change: transform;
+  /* a soft shadow on the koi underneath, so the tag reads as riding on it */
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
   opacity: 0;
   transition: opacity 1.2s ease, background-color var(--fade) ease, color var(--fade) ease;
 }

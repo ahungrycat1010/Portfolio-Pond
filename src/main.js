@@ -421,8 +421,29 @@ async function start() {
   koi.sort((a, b) => b.depth - a.depth);
 
   // ---------------------------------------------------------------- simulation
+  // the welcome words in pond (screen) coordinates, padded by a margin
+  function textZone(pad) {
+    if (!textRect) return null;
+    const sy = scrollY;
+    return { l: textRect.l - pad, r: textRect.r + pad, t: textRect.t - sy - pad, b: textRect.b - sy + pad };
+  }
+
   function newTarget(k) {
     const m = unit * 0.7;
+    if (k.pill) {
+      // tag-carrying koi cruise around the words so their tags stay readable
+      const z = textZone(unit * 0.35);
+      k.target = [rand(m, W - m), rand(m, H - m)]; // fallback if the pond is mostly words
+      for (let i = 0; i < 12; i++) {
+        const t = [rand(m, W - m), rand(m, H - m)];
+        if (!z || t[0] < z.l || t[0] > z.r || t[1] < z.t || t[1] > z.b) {
+          k.target = t;
+          break;
+        }
+      }
+      k.retarget = time + rand(7, 15);
+      return;
+    }
     if (Math.random() < 0.35) {
       // drift under the welcome text now and then
       k.target = [W * 0.5 + rand(-0.28, 0.28) * W, H * 0.5 + rand(-0.12, 0.12) * H];
@@ -470,6 +491,16 @@ async function start() {
           const w = (1 - sd / r) * (Math.abs(k.depth - o.depth) < 0.4 ? 1.3 : 0.5);
           vx += (sx / sd) * w;
           vy += (sy / sd) * w;
+        }
+      }
+      // tag carriers steer out of the welcome words
+      if (k.pill) {
+        const z = textZone(L * 0.3);
+        if (z && k.x > z.l && k.x < z.r && k.y > z.t && k.y < z.b) {
+          const cy = (z.t + z.b) / 2;
+          const up = k.y < cy ? -1 : 1;
+          const depth = Math.min(k.y - z.t, z.b - k.y) / ((z.b - z.t) / 2);
+          vy += up * (1.2 + depth * 1.8);
         }
       }
       // stay in the pond
@@ -706,25 +737,27 @@ async function start() {
         k.pillW = k.pill.offsetWidth || 90;
         k.pillH = k.pill.offsetHeight || 24;
       }
-      const Wd = k.L * (k.m.h / k.m.w);
-      const x = clamp(k.x, k.pillW / 2 + 8, W - k.pillW / 2 - 8);
-      let y = k.y - Wd * 0.62 - 12;
-      // tags never sit on top of each other: slide this one clear of earlier ones
-      for (let pass = 0; pass < 3; pass++) {
-        let moved = false;
-        for (const o of placed) {
-          const gapX = (k.pillW + o.w) / 2 + 6, gapY = (k.pillH + o.h) / 2 + 4;
-          if (Math.abs(x - o.x) < gapX && Math.abs(y - o.y) < gapY) {
-            y = o.y + (y >= o.y ? gapY : -gapY);
-            moved = true;
-          }
-        }
-        if (!moved) break;
-      }
-      y = clamp(y, 16, H - 16);
-      k.pill.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`;
-      // keep the welcome words clear: tags duck out while passing under them
-      const over = textRect && x > textRect.l && x < textRect.r && y + sy > textRect.t && y + sy < textRect.b;
+      // the tag rides on the koi's back, a little behind the head, and
+      // follows the body as it bends through a turn
+      const L = k.L * (1 - k.depth * 0.1);
+      const along = 0.38; // fraction of the body from the nose
+      const c = Math.cos(k.angle), sn = Math.sin(k.angle);
+      const lat = (k.curve || 0) * (along * L) ** 2 * 0.5;
+      let x = k.x + c * (0.5 - along) * L - sn * lat;
+      let y = k.y + sn * (0.5 - along) * L + c * lat;
+      x = clamp(x, k.pillW / 2 + 6, W - k.pillW / 2 - 6);
+      y = clamp(y, k.pillH / 2 + 6, H - k.pillH / 2 - 6);
+      // tilt gently with the fish, never past what is comfortable to read
+      let tilt = k.angle;
+      if (tilt > Math.PI / 2) tilt -= Math.PI;
+      if (tilt < -Math.PI / 2) tilt += Math.PI;
+      tilt = clamp(tilt, -0.45, 0.45) * 0.6;
+      k.pill.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${tilt.toFixed(3)}rad)`;
+      // stay out of the welcome words, and if two tagged koi cross, the later
+      // tag ducks under for a moment instead of leaving its fish
+      const overText = textRect && x > textRect.l && x < textRect.r && y + sy > textRect.t && y + sy < textRect.b;
+      const overPill = placed.some((o) => Math.abs(x - o.x) < (k.pillW + o.w) / 2 + 4 && Math.abs(y - o.y) < (k.pillH + o.h) / 2 + 2);
+      const over = overText || overPill;
       if (over !== k.pillHidden) {
         k.pillHidden = over;
         k.pill.classList.toggle('hide', over);

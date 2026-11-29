@@ -812,6 +812,11 @@ body.day .chg.is-down::first-letter { color: #c04848; }
   translate: 0 28px;
 }
 
+/* scrolling back up: content above the screen drifts down into place */
+.reveal-ready [data-reveal][data-from='above']:not(.in) {
+  translate: 0 -28px;
+}
+
 .reveal-ready [data-reveal] {
   /* keeps each element's own theme transitions (colours, glow, gradient) */
   transition-property: opacity, translate, transform, box-shadow, background-color, border-color, color, filter, --title-from, --title-to;

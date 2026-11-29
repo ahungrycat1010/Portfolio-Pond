@@ -60,14 +60,8 @@ body.rose.day {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-}
-
+/* page scrolling is smoothed by Lenis (src/scroll.js); native smooth
+   scrolling stays off so the two don't fight */
 html,
 body {
   margin: 0;

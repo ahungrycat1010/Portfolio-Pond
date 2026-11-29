@@ -1,6 +1,8 @@
 // The floating arrow pinned to the bottom of the screen: it steps down
 // through the sections, and at the bottom of the page turns around to take
 // you back up to the pond.
+import { glideTo } from './scroll.js';
+
 const down = document.getElementById('down');
 const stops = ['projects', 'market-views', 'beyond-finance'].map((id) => document.getElementById(id));
 
@@ -14,12 +16,10 @@ let upMode = false;
 
 down.addEventListener('click', () => {
   if (upMode) {
-    document.getElementById('top').scrollIntoView({ block: 'start' });
+    glideTo('top');
     return;
   }
-  const target = nextStop();
-  if (target) target.scrollIntoView({ block: 'start' });
-  else scrollTo({ top: document.documentElement.scrollHeight });
+  glideTo(nextStop() || 'bottom');
 });
 
 function update() {

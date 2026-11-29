@@ -451,16 +451,23 @@ async function start() {
       // drift under the welcome text now and then
       k.target = [W * 0.5 + rand(-0.28, 0.28) * W, H * 0.5 + rand(-0.12, 0.12) * H];
     } else {
-      k.target = [rand(m, W - m), rand(m, H - m)];
+      // pick somewhere well across the pond, so each leg is a long arc
+      let best = null, bestD = -1;
+      for (let i = 0; i < 4; i++) {
+        const t = [rand(m, W - m), rand(m, H - m)];
+        const d = Math.hypot(t[0] - k.x, t[1] - k.y);
+        if (d > bestD) { best = t; bestD = d; }
+      }
+      k.target = best;
     }
-    k.retarget = time + rand(7, 15);
+    k.retarget = time + rand(9, 18);
   }
 
   function stepKoi(dt, motion) {
     const gathering = time - pointer.t < (pointer.touch ? 2.5 : 6);
     for (const k of koi) {
       const L = unit * k.scale;
-      if (!k.target || time > k.retarget || Math.hypot(k.target[0] - k.x, k.target[1] - k.y) < L * 0.6) newTarget(k);
+      if (!k.target || time > k.retarget || Math.hypot(k.target[0] - k.x, k.target[1] - k.y) < L * 1.2) newTarget(k);
       let dx = k.target[0] - k.x, dy = k.target[1] - k.y;
       let d = Math.hypot(dx, dy) || 1;
       let vx = dx / d, vy = dy / d;
@@ -480,18 +487,19 @@ async function start() {
         }
       }
       // gentle meander
-      const wob = Math.sin(time * 0.31 + k.seed) * 0.5 + Math.sin(time * 0.13 + k.seed * 2) * 0.4;
-      const wx = Math.cos(k.angle + wob), wy = Math.sin(k.angle + wob);
-      vx += wx * 0.35;
-      vy += wy * 0.35;
+      // a slowly wandering drift direction in pond space (not relative to the
+      // fish's own heading, which would keep it turning in circles)
+      const drift = k.seed + time * 0.06 + Math.sin(time * 0.11 + k.seed * 2) * 1.2;
+      vx += Math.cos(drift) * 0.3;
+      vy += Math.sin(drift) * 0.3;
 
       // personal space
       for (const o of koi) {
         if (o === k) continue;
         const sx = k.x - o.x, sy = k.y - o.y, sd = Math.hypot(sx, sy);
-        const r = L * 0.75;
+        const r = L * 0.9;
         if (sd < r && sd > 0) {
-          const w = (1 - sd / r) * (Math.abs(k.depth - o.depth) < 0.4 ? 1.3 : 0.5);
+          const w = (1 - sd / r) ** 2 * (Math.abs(k.depth - o.depth) < 0.4 ? 1.6 : 0.6);
           vx += (sx / sd) * w;
           vy += (sy / sd) * w;
         }
@@ -507,11 +515,10 @@ async function start() {
         }
       }
       // stay in the pond
-      const m = L * 0.45;
-      if (k.x < m) vx += (m - k.x) / m * 2.5;
-      if (k.x > W - m) vx -= (k.x - (W - m)) / m * 2.5;
-      if (k.y < m) vy += (m - k.y) / m * 2.5;
-      if (k.y > H - m) vy -= (k.y - (H - m)) / m * 2.5;
+      const m = L * 1.1;
+      const edge = (d) => Math.max(0, 1 - d / m) ** 2 * 3;
+      vx += edge(k.x) - edge(W - k.x);
+      vy += edge(k.y) - edge(H - k.y);
 
       if (scattering) {
         vx = vx * 0.25 + k.flee[0] * 2.5;
@@ -520,20 +527,28 @@ async function start() {
       }
       if (k.hold) targetSpeed = L * 0.05;
 
-      const want = Math.atan2(vy, vx);
+      // low-pass the steering so small nudges never become sudden turns
+      if (k.sx === undefined) { k.sx = Math.cos(k.angle); k.sy = Math.sin(k.angle); }
+      const follow = Math.min(1, dt * (scattering ? 6 : 1.1));
+      k.sx += (vx - k.sx) * follow;
+      k.sy += (vy - k.sy) * follow;
+      const want = Math.atan2(k.sy, k.sx);
       const diff = wrapAngle(want - k.angle);
-      const maxTurn = (scattering ? 3.4 : 1.0) * (reduced ? 0.6 : 1);
-      const targetAng = clamp(diff * 1.5, -maxTurn, maxTurn);
-      k.angVel += (targetAng - k.angVel) * Math.min(1, dt * 3);
+      // turning is tied to speed so a koi never turns tighter than ~2/3 of its
+      // body length: every change of direction is a round, unhurried arc
+      const maxTurn = (scattering ? 2.6 : clamp(k.speed / (L * 0.65), 0.15, 0.5)) * (reduced ? 0.6 : 1);
+      const targetAng = clamp(diff * (scattering ? 1.4 : 0.55), -maxTurn, maxTurn);
+      k.angVel += (targetAng - k.angVel) * Math.min(1, dt * (scattering ? 3 : 1.4));
       k.angle = wrapAngle(k.angle + k.angVel * dt * motion);
-      k.speed += (targetSpeed - k.speed) * Math.min(1, dt * (scattering ? 5 : 1.1));
+      k.speed += (targetSpeed - k.speed) * Math.min(1, dt * (scattering ? 5 : 0.8));
       const sp = k.speed * motion;
       k.x += Math.cos(k.angle) * sp * dt;
       k.y += Math.sin(k.angle) * sp * dt;
       k.phase += dt * motion * (1.6 + (k.speed / L) * 9);
       k.finT += dt * motion * (0.8 + (k.speed / L) * 2);
-      k.amp = (0.03 + Math.min(0.045, (k.speed / L) * 0.06)) * (reduced ? 0.6 : 1);
-      k.curve = clamp(k.angVel / Math.max(k.speed, L * 0.25), -0.75 / L, 0.75 / L);
+      k.amp = (0.04 + Math.min(0.04, (k.speed / L) * 0.06)) * (reduced ? 0.6 : 1);
+      const curve = clamp(k.angVel / Math.max(k.speed, L * 0.25), -0.7 / L, 0.7 / L);
+      k.curve = (k.curve ?? curve) + (curve - (k.curve ?? curve)) * Math.min(1, dt * 4);
       k.L = L;
     }
   }
@@ -841,5 +856,6 @@ async function start() {
     get moon() { return { ...moon }; },
     get state() { return { dayT, roseT, pal: lastPal }; },
     get lotus() { return lotus.map((l) => ({ x: l.x, y: l.y })); },
+    get koi() { return koi.map((k) => ({ x: k.x, y: k.y, angle: k.angle, angVel: k.angVel, speed: k.speed, L: k.L, sx: k.sx, sy: k.sy, target: k.target, pill: !!k.pill })); },
   };
 }

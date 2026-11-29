@@ -3,6 +3,7 @@
 // decisions from market-notes.js. FX falls back to Frankfurter (ECB rates,
 // callable straight from the browser) when the data file is more than a day old.
 import { COUNTRIES, DECISIONS, INDUSTRIALS } from './market-notes.js';
+import { reveal } from './reveal.js';
 
 const root = document.getElementById('markets');
 const status = document.getElementById('markets-status');
@@ -121,6 +122,9 @@ function render(data) {
     <h3 class="subhead">Government &amp; central bank decisions</h3>
     <ol class="decisions">${decisions}</ol>`;
   wireHover();
+  // fade the tiles in on first load; later refreshes swap in place quietly
+  reveal(root, { instant: rendered });
+  rendered = true;
 }
 
 // hover / touch a sparkline to read the value on any day
@@ -150,6 +154,7 @@ function wireHover() {
 }
 
 const state = { data: null };
+let rendered = false;
 
 async function liveFx(data) {
   // ECB reference rates: updated each working day, CORS-friendly, no key

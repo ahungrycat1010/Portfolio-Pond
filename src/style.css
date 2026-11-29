@@ -60,14 +60,8 @@ body.rose.day {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-}
-
+/* page scrolling is smoothed by Lenis (src/scroll.js); native smooth
+   scrolling stays off so the two don't fight */
 html,
 body {
   margin: 0;
@@ -518,9 +512,9 @@ body {
   aspect-ratio: 16 / 10;
   border: 1px solid var(--pill-line) !important;
   border-radius: 12px;
-  overflow: hidden;
+  overflow: hidden; /* the frame stays fixed; only the picture inside grows */
   background: #f3f4f7;
-  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  transition: box-shadow 0.5s ease;
 }
 
 .comp-thumb img {
@@ -528,13 +522,24 @@ body {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.comp-thumb:hover img,
+.comp-thumb:focus-visible img {
+  transform: scale(1.08);
 }
 
 .comp-thumb:hover,
 .comp-thumb:focus-visible {
-  transform: translateY(-2px);
   box-shadow: 0 8px 24px var(--glow);
   outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comp-thumb img { transition: none; }
+  .comp-thumb:hover img,
+  .comp-thumb:focus-visible img { transform: none; }
 }
 
 @media (max-width: 640px) {
@@ -798,6 +803,21 @@ body.day .chg.is-down::first-letter { color: #c04848; }
   margin-top: 10px !important;
   padding-left: 12px;
   border-left: 2px solid var(--title-to);
+}
+
+/* ---------------------------------------------------------------- content reveal */
+/* only hidden once src/reveal.js has started, so content never goes missing */
+.reveal-ready [data-reveal]:not(.in) {
+  opacity: 0;
+  translate: 0 28px;
+}
+
+.reveal-ready [data-reveal] {
+  /* keeps each element's own theme transitions (colours, glow, gradient) */
+  transition-property: opacity, translate, transform, box-shadow, background-color, border-color, color, filter, --title-from, --title-to;
+  transition-duration: 1s, 1.1s, 0.4s, 0.4s, var(--fade), var(--fade), var(--fade), var(--fade), var(--fade), var(--fade);
+  transition-timing-function: ease, cubic-bezier(0.2, 0.7, 0.2, 1), ease, ease, ease, ease, ease, ease, ease, ease;
+  transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms, 0ms, 0ms, 0ms, 0ms, 0ms, 0ms;
 }
 
 .noscript {

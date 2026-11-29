@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Callista's Pond</title>
+    <meta name="description" content="Callista Ramadhany's web portfolio: finance, vibecoding and hobbies, in a quiet koi pond." />
+    <meta name="theme-color" content="#062a2f" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23062a2f'/%3E%3Cpath d='M14 34c8-10 22-12 32-4l6-6v20l-6-6c-10 8-24 6-32-4z' fill='%23f2a79a'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Nunito:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" href="./pond/floor.webp" as="image" type="image/webp" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body class="night">
+    <canvas id="pond" aria-hidden="true"></canvas>
+    <nav id="pills" class="pills" aria-label="Pond links"></nav>
+
+    <header id="top" class="hero">
+      <div class="welcome">
+        <h1>hi, I’m Callista</h1>
+        <p>welcome to my web portfolio where I show you my interests from finance, vibecoding to my hobbies</p>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Placeholder copy: replace the cards below with your own projects, notes and hobbies. -->
+      <section id="projects" class="section" aria-labelledby="projects-title">
+        <p class="eyebrow">01</p>
+        <h2 id="projects-title">projects</h2>
+        <p class="lede">Things I’ve built, analysed and shipped.</p>
+        <div class="cards projects">
+          <article class="card">
+            <span class="tag">vibecoding</span>
+            <h3>This koi pond</h3>
+            <p>My homepage: a WebGL pond with AI-generated koi that bend as they swim, live market data and a few hidden secrets, built by vibecoding with Claude and Higgsfield.</p>
+          </article>
+          <article class="card">
+            <span class="tag">open-source agent</span>
+            <h3>ScoutKin</h3>
+            <p>A local, open-source AI agent I developed to scout for companies that need talent, research them and draft personalised cold emails, so my outreach is targeted instead of scattered.</p>
+            <!-- ScoutKin link goes here: replace the span with <a class="card-link" href="URL" target="_blank" rel="noopener noreferrer">view on GitHub ↗</a> -->
+            <span class="card-link soon">link coming soon</span>
+          </article>
+          <details class="card comps">
+            <summary>
+              <span class="tag">finance</span>
+              <span class="comps-head">
+                <h3>Competitions</h3>
+                <svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <p>Investment, M&amp;A and strategy case competitions, with the slides we presented.</p>
+            </summary>
+            <ol class="comp-list">
+              <li class="comp">
+                <a class="comp-thumb" href="./slides/umushroom-2026-long-dachshund-partners.pdf" download aria-label="Download slides">
+                  <img src="./slides/thumbs/umushroom.webp" alt="Title slide: Long Dachshund Partners, UK Investment Competition 2026" width="800" height="452" loading="lazy" decoding="async" />
+                </a>
+                <div class="comp-body">
+                <p class="comp-meta">UK · 2026</p>
+                <h4>UMushroom UK Investment Competition</h4>
+                <p>Participated in the UMushroom UK Investment Competition 2026, co-managing a £100,000 simulated investment portfolio through earnings-driven strategies, macroeconomic analysis and risk management. Our team outperformed the S&amp;P 500 benchmark by 4.47 percentage points, ranking among the top 30 out of 850 teams globally and top 2 at the University of Manchester. We presented our investment strategy and portfolio performance at the regional final.</p>
+                <a class="card-link" href="./slides/umushroom-2026-long-dachshund-partners.pdf" download>download slides ↗</a>
+                </div>
+              </li>
+              <li class="comp">
+                <a class="comp-thumb" href="./slides/capitox-2026-edwards-artivion.pdf" download aria-label="Download slides">
+                  <img src="./slides/thumbs/capitox.webp" alt="Title slide: proposed acquisition of Artivion by Edwards Lifesciences" width="800" height="598" loading="lazy" decoding="async" />
+                </a>
+                <div class="comp-body">
+                <p class="comp-meta">Oxford · 2026</p>
+                <h4>Capitox 2026 Oxford International M&amp;A Open</h4>
+                <p>Developed a comprehensive M&amp;A proposal evaluating Edwards Lifesciences’ acquisition of Artivion. The project involved industry research, strategic fit analysis, DCF valuation, comparable company and precedent transaction analysis, synergy modelling, and post-acquisition integration planning, culminating in an investment banking-style pitch deck.</p>
+                <a class="card-link" href="./slides/capitox-2026-edwards-artivion.pdf" download>download slides ↗</a>
+                </div>
+              </li>
+              <li class="comp">
+                <a class="comp-thumb" href="./slides/kai-ideation-2025-world-class-kai.pdf" download aria-label="Download slides">
+                  <img src="./slides/thumbs/kai.webp" alt="Title slide: Strategi World-Class KAI" width="800" height="474" loading="lazy" decoding="async" />
+                </a>
+                <div class="comp-body">
+                <p class="comp-meta">Indonesia · 2025</p>
+                <h4>KAI Ideation Challenge 2025 – International Case Competition</h4>
+                <p>Participated in an international case competition hosted by Kereta Api Indonesia (KAI), Indonesia’s national railway company. Conducted industry research, competitor benchmarking, strategic analysis and financial modelling to develop innovative growth strategies, assess implementation risks and financial feasibility, and present actionable solutions to industry professionals.</p>
+                <a class="card-link" href="./slides/kai-ideation-2025-world-class-kai.pdf" download>download slides ↗</a>
+                </div>
+              </li>
+            </ol>
+          </details>
+        </div>
+      </section>
+
+      <section id="market-views" class="section" aria-labelledby="market-title">
+        <p class="eyebrow">02</p>
+        <h2 id="market-title">market views</h2>
+        <p class="lede">Stocks, FX, oil, rates and the decisions moving them in Indonesia, the UK and Hong Kong.</p>
+        <p id="markets-status" class="markets-status" aria-live="polite">loading market data…</p>
+        <div id="markets" class="markets"></div>
+      </section>
+
+      <section id="beyond-finance" class="section" aria-labelledby="beyond-title">
+        <p class="eyebrow">03</p>
+        <h2 id="beyond-title">beyond finance</h2>
+        <p class="lede">The things I love when I’m not looking at markets.</p>
+        <ul class="chips">
+          <li>vibecoding</li>
+          <li>hobby</li>
+          <li>hobby</li>
+          <li>hobby</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <span class="footer-links">
+          <a href="https://www.linkedin.com/in/callista-ramadhany-396b6b395" target="_blank" rel="noopener noreferrer">say hi on linkedin ↗</a>
+          <a href="https://github.com/ahungrycat1010" target="_blank" rel="noopener noreferrer">code on github ↗</a>
+        </span>
+        <a href="#top">back to the pond ↑</a>
+      </footer>
+    </main>
+
+    <button id="down" class="down" type="button" aria-label="Scroll down to the next section">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <noscript>
+      <p class="noscript"><a href="https://www.linkedin.com/in/callista-ramadhany-396b6b395">Find me on LinkedIn</a></p>
+    </noscript>
+
+    <script type="module" src="./src/page.js"></script>
+    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/markets.js"></script>
+  </body>
+</html>

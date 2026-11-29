@@ -1,0 +1,37 @@
+name: Refresh market data
+
+# Keeps public/data/markets.json fresh for the "market views" section.
+# Scheduled runs only happen on the repository's default branch.
+on:
+  schedule:
+    - cron: '*/30 * * * 1-5' # every 30 min on weekdays (UTC)
+    - cron: '17 */6 * * 0,6' # a few times a day at weekends
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: markets
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/update-markets.mjs
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- public/data/markets.json; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "market-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/markets.json
+          git commit -m "Refresh market data"
+          git push

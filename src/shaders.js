@@ -81,6 +81,8 @@ float lateral(float s) {
   float l = uAmp * uSize.x * env * sin(uPhase - s * 5.5);
   float tail = smoothstep(uTailStart - 0.15, 1.0, s);
   l += uAmp * 0.6 * uSize.x * tail * sin(uPhase * 1.0 - s * 9.0 - 0.8);
+  // a slow, constant sway of the veil tail, so it never looks frozen
+  l += 0.022 * uSize.x * tail * tail * sin(uFinT * 2.4 - s * 6.5);
   float d = s * uSize.x;
   l += uCurve * d * d * 0.5;  // body trails along the arc it just swam
   return l;

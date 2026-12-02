@@ -218,13 +218,6 @@ body {
   box-shadow: 0 0 0 2px var(--pill-line);
 }
 
-/* phones: room above "beyond finance" for the little pagoda */
-@media (max-width: 699px) {
-  #beyond-finance {
-    padding-top: calc(12vh + 200px);
-  }
-}
-
 /* a short stretch of still water between the koi pond and the pebbles */
 .interlude {
   height: 45vh;

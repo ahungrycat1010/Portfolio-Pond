@@ -355,38 +355,56 @@ async function start() {
 
     // the pagoda on its stone platform, on the right by "beyond finance"
     const bfTop = top(bf);
+    // the pagoda sits to the right of the "beyond finance" heading
+    const h2 = bf.querySelector('h2');
+    const h2Mid = h2 ? top(h2) + h2.offsetHeight / 2 : bfTop + H * 0.2;
     // the stone platform is wider than the roof, so the whole piece is a bit larger
-    const ps = small ? clamp(W * 0.48, 170, 250) : clamp(Math.min(W, H) * 0.52, 210, 460);
-    const pg = { f: T.pagoda, x: W - ps * (small ? 0.42 : 0.55), y: small ? bfTop + ps * 0.62 : bfTop + H * 0.33, size: ps, rot: 0, kind: 'pagoda' };
+    const ps = small ? clamp(W * 0.46, 160, 240) : clamp(Math.min(W, H) * 0.52, 210, 460);
+    const pg = {
+      f: T.pagoda,
+      x: small ? W - ps * 0.26 : W - ps * 0.55,
+      y: small ? h2Mid - ps * 0.3 : h2Mid + ps * 0.2,
+      size: ps, rot: 0, kind: 'pagoda',
+    };
     garden.pagoda = pg;
 
-    // mossy boulders of all sizes, scattered down both sides of the page and
-    // partly over the edges, so the middle stays clear for reading
-    const base = clamp(Math.min(W, H) * (small ? 0.32 : 0.22), 110, 260);
-    const margin = Math.max(0, (W - Math.min(W - 48, 1080)) / 2);
+    // mossy boulders of all sizes scattered anywhere over the pebbles and the
+    // still water. Cards are frosted glass, so a boulder may sit behind one,
+    // but never behind plain text (headings, intros, hobbies, footer).
+    const base = clamp(Math.min(W, H) * (small ? 0.3 : 0.2), 100, 240);
     const names = ['boulder1', 'boulder2', 'boulder3'];
     let rng = 11;
     const rnd = () => ((rng = (rng * 16807) % 2147483647) / 2147483647);
+    const keepClear = [...document.querySelectorAll(
+      '.section > .eyebrow, .section > h2, .section > .lede, .markets-status, .subhead, .chips, .footer')]
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return { l: r.left - 14, r: r.right + 14, t: r.top + scrollY - 14, b: r.bottom + scrollY + 14 };
+      });
+    const hitsText = (x, y, rad) => keepClear.some((q) =>
+      x + rad > q.l && x - rad < q.r && y + rad > q.t && y - rad < q.b);
     const out = [];
-    let y = H * 0.92, n = 0;
-    while (y < doc + base) {
-      const sc = 0.4 + rnd() * 0.85; // small pebbles of rock up to big boulders
-      const size = base * sc;
-      const left = (n + (rnd() < 0.25 ? 1 : 0)) % 2 === 0;
-      const inner = Math.max(size * 0.15, margin * 0.7);
-      const x = left ? -size * 0.2 + rnd() * inner : W + size * 0.2 - rnd() * inner;
-      const b = { f: T[names[Math.floor(rnd() * 3)]], x, y, size, rot: rnd() * 6.28, kind: 'boulder' };
-      // keep the pagoda's footprint clear
-      if (Math.hypot(b.x - pg.x, b.y - pg.y) > ps * 0.55 + size * 0.4) out.push(b);
-      y += base * (0.45 + rnd() * 0.7);
-      n++;
+    const clearOf = (x, y, rad) =>
+      Math.hypot(x - pg.x, y - pg.y) > ps * 0.58 + rad &&
+      out.every((o) => Math.hypot(o.x - x, o.y - y) > (o.size + rad * 2) * 0.48);
+    let y = H * 0.95;
+    while (y < doc) {
+      const size = base * (0.35 + rnd() * 0.95); // small rocks up to big boulders
+      const rad = size * 0.42;
+      for (let tries = 0; tries < 10; tries++) {
+        const x = -size * 0.15 + rnd() * (W + size * 0.3);
+        const yy = y + (rnd() - 0.5) * base * 0.6;
+        if (hitsText(x, yy, rad) || !clearOf(x, yy, rad)) continue;
+        out.push({ f: T[names[Math.floor(rnd() * 3)]], x, y: yy, size, rot: rnd() * 6.28, kind: 'boulder' });
+        break;
+      }
+      y += base * (0.32 + rnd() * 0.5);
     }
-    // a few gathered round the pagoda
-    out.push(
-      { f: T.boulder2, x: pg.x - ps * 0.55, y: pg.y + ps * 0.42, size: base * 0.55, rot: 0.9, kind: 'boulder' },
-      { f: T.boulder3, x: pg.x + ps * 0.05, y: pg.y + ps * 0.7, size: base * 0.42, rot: 5.2, kind: 'boulder' },
-      { f: T.boulder1, x: pg.x - ps * 0.5, y: pg.y - ps * 0.42, size: base * 0.38, rot: 3.3, kind: 'boulder' },
-    );
+    // a couple gathered at the pagoda's foot
+    for (const [dx, dy, sc, rot, name] of [[-0.58, 0.4, 0.5, 0.9, 'boulder2'], [0.02, 0.66, 0.4, 5.2, 'boulder3']]) {
+      const x = pg.x + ps * dx, yy = pg.y + ps * dy;
+      if (!hitsText(x, yy, base * sc * 0.42)) out.push({ f: T[name], x, y: yy, size: base * sc, rot, kind: 'boulder' });
+    }
     garden.boulders = out;
   }
 

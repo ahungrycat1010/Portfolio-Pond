@@ -353,9 +353,10 @@ async function start() {
     const small = W < 700;
     const doc = document.documentElement.scrollHeight;
 
-    // the pagoda, mostly roof, on the right by "beyond finance"
+    // the pagoda on its stone platform, on the right by "beyond finance"
     const bfTop = top(bf);
-    const ps = small ? clamp(W * 0.42, 150, 220) : clamp(Math.min(W, H) * 0.44, 180, 400);
+    // the stone platform is wider than the roof, so the whole piece is a bit larger
+    const ps = small ? clamp(W * 0.48, 170, 250) : clamp(Math.min(W, H) * 0.52, 210, 460);
     const pg = { f: T.pagoda, x: W - ps * (small ? 0.42 : 0.55), y: small ? bfTop + ps * 0.62 : bfTop + H * 0.33, size: ps, rot: 0, kind: 'pagoda' };
     garden.pagoda = pg;
 

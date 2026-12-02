@@ -18,7 +18,7 @@ PIECES = {  # name: max width in px
     'pagoda': 760,
 }
 # which source image each piece comes from (newer versions replace older ones)
-SOURCE = {'bridge': 'bridge_arch', 'pagoda': 'pagoda_roof'}
+SOURCE = {'bridge': 'bridge_arch', 'pagoda': 'pagoda_base'}
 
 garden = {}
 for name, max_w in PIECES.items():

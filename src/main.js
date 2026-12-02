@@ -141,21 +141,25 @@ const PAL = {
     deep: [0.09, 0.22, 0.23], depthMix: 0.8, floorLight: 0.6, caustic: [0.55, 0.88, 0.9], causticAmt: 0.3,
     surface: [0.03, 0.19, 0.21], surfaceMix: 0.1, spec: [0.55, 0.85, 0.88], specAmt: 0.35,
     light: [0.68, 0.8, 0.84], shadow: [0.0, 0.03, 0.04], shadowAmt: 0.42, vignette: [0.0, 0.05, 0.06], vigAmt: 0.72,
+    land: [0.4, 0.5, 0.54],
   },
   day: {
     deep: [0.6, 0.79, 0.72], depthMix: 0.72, floorLight: 0.9, caustic: [1.0, 1.0, 0.9], causticAmt: 0.45,
     surface: [0.84, 0.93, 0.88], surfaceMix: 0.2, spec: [1, 1, 1], specAmt: 0.4,
     light: [1.02, 1.02, 1.0], shadow: [0.1, 0.25, 0.22], shadowAmt: 0.32, vignette: [0.44, 0.64, 0.57], vigAmt: 0.42,
+    land: [0.98, 0.97, 0.92],
   },
   roseNight: {
     deep: [0.28, 0.14, 0.2], depthMix: 0.78, floorLight: 0.6, caustic: [1.0, 0.76, 0.84], causticAmt: 0.32,
     surface: [0.33, 0.15, 0.22], surfaceMix: 0.14, spec: [1.0, 0.82, 0.88], specAmt: 0.35,
     light: [0.82, 0.72, 0.78], shadow: [0.06, 0.0, 0.03], shadowAmt: 0.4, vignette: [0.09, 0.02, 0.05], vigAmt: 0.7,
+    land: [0.55, 0.43, 0.5],
   },
   roseDay: {
     deep: [0.83, 0.58, 0.66], depthMix: 0.74, floorLight: 0.82, caustic: [1.0, 0.88, 0.9], causticAmt: 0.32,
     surface: [0.93, 0.76, 0.81], surfaceMix: 0.22, spec: [1, 0.97, 0.98], specAmt: 0.38,
     light: [1.0, 0.95, 0.97], shadow: [0.32, 0.1, 0.17], shadowAmt: 0.32, vignette: [0.66, 0.4, 0.48], vigAmt: 0.45,
+    land: [1.0, 0.92, 0.93],
   },
 };
 
@@ -205,6 +209,19 @@ async function start() {
   const welcome = document.querySelector('.welcome');
   const moon = { x: 0, y: 0, r: 20 };
   let unit = 200; // base koi length
+
+  // The page is one long garden seen from above. Positions below are in
+  // world (page) pixels: screen y = world y - scrollY.
+  const world = { shoreY: 1e6, bridgeY: -1e6, stillA: 1e6, stillB: 1e6 };
+  const garden = { ready: false, tex: {}, bridge: null, shore: [], boulders: [], pagoda: null };
+  const interlude = document.querySelector('.interlude');
+  Promise.all(Object.entries(manifest.garden || {}).map(([name, g]) =>
+    loadTexture(g.file).then((t) => (garden.tex[name] = { ...g, tex: t.tex }))))
+    .then(() => {
+      garden.ready = true;
+      layoutWorld();
+    })
+    .catch((e) => console.warn('garden art unavailable', e));
 
   const koi = manifest.koi.map((m, i) => ({
     m,
@@ -310,6 +327,18 @@ async function start() {
         k.speed = unit * 0.2;
       });
     }
+    if (firstLayout) {
+      // the third pad floats by the bridge, out in the still water
+      pads[2].hx = W * 0.2;
+    }
+    layoutWorld();
+    if (firstLayout) {
+      koi.forEach((k, i) => {
+        if (!k.pill && i % 3 === 0) k.y = rand(H, Math.max(H + 1, world.shoreY - unit));
+      });
+      pads[2].x = pads[2].hx;
+      pads[2].y = pads[2].hy;
+    }
     firstLayout = false;
     const hr = hero.getBoundingClientRect();
     const r = [...welcome.children].map((c) => c.getBoundingClientRect());
@@ -317,6 +346,45 @@ async function start() {
       l: Math.min(...r.map((q) => q.left)) - hr.left - 12, r: Math.max(...r.map((q) => q.right)) - hr.left + 12,
       t: Math.min(...r.map((q) => q.top)) - hr.top - 14, b: Math.max(...r.map((q) => q.bottom)) - hr.top + 14,
     };
+  }
+
+  function layoutWorld() {
+    const top = (el) => el.getBoundingClientRect().top + scrollY;
+    const mv = document.getElementById('market-views');
+    const bf = document.getElementById('beyond-finance');
+    if (!mv || !bf || !W) return;
+    world.shoreY = top(mv) + H * 0.06; // in the open gap above "market views"
+    world.bridgeY = interlude ? top(interlude) + interlude.offsetHeight * 0.5 : H * 1.4;
+    world.stillA = H * 0.7;
+    world.stillB = Math.max(world.stillA + 1, world.bridgeY - H * 0.15);
+    if (pads[2]) pads[2].hy = world.bridgeY + Math.min(H * 0.28, 220);
+    if (!garden.ready) return;
+    const T = garden.tex;
+    const small = W < 700;
+    // the bridge spans the pond from bank to bank
+    garden.bridge = { f: T.bridge, x: W / 2, y: world.bridgeY, size: Math.max(W * 1.06, 560), rot: 0, kind: 'bridge' };
+    // a band of mossy rocks along the shore
+    garden.shore = [];
+    const tile = clamp(W * 0.55, 380, 860);
+    for (let x = -tile * 0.3, i = 0; x < W + tile * 0.5; x += tile * 0.86, i++) {
+      garden.shore.push({ f: T.shore, x, y: world.shoreY + 6 + (i % 2 ? 8 : -4), size: tile, rot: i % 2 ? Math.PI : 0, kind: 'shore' });
+    }
+    // mossy boulders scattered over the pebble ground, mostly at the sides
+    const bs = clamp(Math.min(W, H) * (small ? 0.36 : 0.26), 130, 300);
+    const bfTop = top(bf);
+    const spots = [
+      ['boulder1', small ? 0.1 : 0.07, world.shoreY + H * 0.55, 1.0, 0.4],
+      ['boulder2', small ? 0.92 : 0.94, world.shoreY + H * 1.25, 0.95, 2.1],
+      ['boulder3', small ? 0.08 : 0.06, (world.shoreY + bfTop) / 2 + H * 0.3, 0.9, 1.2],
+      ['boulder1', small ? 0.9 : 0.93, bfTop - H * 0.35, 0.7, 3.6],
+      ['boulder2', small ? 0.12 : 0.08, bfTop + H * 0.85, 0.8, 5.0],
+    ];
+    garden.boulders = spots
+      .filter(([, , y]) => y > world.shoreY + 60)
+      .map(([name, fx, y, s, rot]) => ({ f: T[name], x: W * fx, y, size: bs * s, rot, kind: 'boulder' }));
+    // a little pagoda on the right, by "beyond finance"
+    const ps = clamp(Math.min(W, H) * (small ? 0.5 : 0.4), 170, 380);
+    garden.pagoda = { f: T.pagoda, x: W - ps * (small ? 0.42 : 0.62), y: bfTop + H * 0.35, size: ps, rot: 0, kind: 'pagoda' };
   }
 
   // ---------------------------------------------------------------- interaction
@@ -341,7 +409,9 @@ async function start() {
     meta.content = rose ? (day ? '#ecc3cb' : '#4a2a3a') : day ? '#a9d6c6' : '#062a2f';
   }
 
-  function tap(x, y) {
+  function tap(x, sy) {
+    const y = sy + scrollY; // world position
+    if (y > world.shoreY) return; // dry pebbles: nothing to ripple
     if (Math.hypot(x - moon.x, y - moon.y) < Math.max(moon.r * 1.7, 30)) {
       setDay(dayTarget < 0.5);
       addRipple(moon.x, moon.y, 0.9);
@@ -424,12 +494,12 @@ async function start() {
   koi.sort((a, b) => b.depth - a.depth);
 
   // ---------------------------------------------------------------- simulation
-  // the welcome words in pond (screen) coordinates, padded by a margin
+  // the welcome words in world coordinates, padded by a margin
   function textZone(pad) {
     if (!textRect) return null;
-    const sy = scrollY;
-    return { l: textRect.l - pad, r: textRect.r + pad, t: textRect.t - sy - pad, b: textRect.b - sy + pad };
+    return { l: textRect.l - pad, r: textRect.r + pad, t: textRect.t - pad, b: textRect.b + pad };
   }
+  const pondBottom = () => Math.max(H, world.shoreY - unit * 0.5);
 
   function newTarget(k) {
     const m = unit * 0.7;
@@ -451,10 +521,12 @@ async function start() {
       // drift under the welcome text now and then
       k.target = [W * 0.5 + rand(-0.28, 0.28) * W, H * 0.5 + rand(-0.12, 0.12) * H];
     } else {
-      // pick somewhere well across the pond, so each leg is a long arc
+      // pick somewhere well across the pond, so each leg is a long arc;
+      // most legs stay in the lively landing pond, some roam the still water
+      const yMax = Math.random() < 0.55 ? H - m : pondBottom() - m;
       let best = null, bestD = -1;
       for (let i = 0; i < 4; i++) {
-        const t = [rand(m, W - m), rand(m, H - m)];
+        const t = [rand(m, W - m), rand(m, yMax)];
         const d = Math.hypot(t[0] - k.x, t[1] - k.y);
         if (d > bestD) { best = t; bestD = d; }
       }
@@ -464,7 +536,8 @@ async function start() {
   }
 
   function stepKoi(dt, motion) {
-    const gathering = time - pointer.t < (pointer.touch ? 2.5 : 6);
+    const pwy = pointer.y + scrollY;
+    const gathering = time - pointer.t < (pointer.touch ? 2.5 : 6) && pwy < world.shoreY;
     for (const k of koi) {
       const L = unit * k.scale;
       if (!k.target || time > k.retarget || Math.hypot(k.target[0] - k.x, k.target[1] - k.y) < L * 1.2) newTarget(k);
@@ -477,7 +550,7 @@ async function start() {
       if (gathering && !scattering) {
         k.orbit += dt * 0.35;
         const ox = pointer.x + Math.cos(k.orbit) * L * k.orbitR;
-        const oy = pointer.y + Math.sin(k.orbit) * L * k.orbitR;
+        const oy = pwy + Math.sin(k.orbit) * L * k.orbitR;
         const cx = ox - k.x, cy = oy - k.y, cd = Math.hypot(cx, cy) || 1;
         vx = vx * 0.25 + (cx / cd) * 1.6;
         vy = vy * 0.25 + (cy / cd) * 1.6;
@@ -518,7 +591,7 @@ async function start() {
       const m = L * 1.1;
       const edge = (d) => Math.max(0, 1 - d / m) ** 2 * 3;
       vx += edge(k.x) - edge(W - k.x);
-      vy += edge(k.y) - edge(H - k.y);
+      vy += edge(k.y) - edge((k.pill ? H : pondBottom()) - k.y);
 
       if (scattering) {
         vx = vx * 0.25 + k.flee[0] * 2.5;
@@ -585,8 +658,9 @@ async function start() {
       const m = p.size;
       if (p.x < -m) p.x = W + m;
       if (p.x > W + m) p.x = -m;
-      if (p.y < -m) p.y = H + m;
-      if (p.y > H + m) p.y = -m;
+      const pb = Math.max(H, world.shoreY - m);
+      if (p.y < -m) p.y = pb;
+      if (p.y > pb) p.y = -m;
     }
   }
 
@@ -601,11 +675,13 @@ async function start() {
     gl.uniform3fv(P.u.uShadowCol, pal.shadow);
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(P.u.uTex, 0);
+    const sy = scrollY;
     for (const k of koi) {
       const L = k.L * (1 - k.depth * 0.1);
       const Wd = L * (k.m.h / k.m.w);
+      if (k.y - sy < -L || k.y - sy > H + L) continue;
       gl.bindTexture(gl.TEXTURE_2D, k.tex);
-      gl.uniform2f(P.u.uPos, k.x, k.y);
+      gl.uniform2f(P.u.uPos, k.x, k.y - sy);
       gl.uniform2f(P.u.uDir, Math.cos(k.angle), Math.sin(k.angle));
       gl.uniform2f(P.u.uSize, L, Wd);
       gl.uniform1f(P.u.uPhase, k.phase);
@@ -637,22 +713,25 @@ async function start() {
     gl.uniform3fv(P.u.uShadowCol, pal.shadow);
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(P.u.uTex, 0);
+    const sy = scrollY;
     for (const it of items) {
       const f = it.f;
+      if (!f || it.y - sy < -it.size || it.y - sy > H + it.size) continue;
       const pulse = it.pulse ? Math.sin(it.pulse * Math.PI) * 0.08 : 0;
       const s = it.size * (1 + pulse);
       const aspect = f.w / f.h;
       const w = aspect >= 1 ? s : s * aspect, h = aspect >= 1 ? s / aspect : s;
       gl.bindTexture(gl.TEXTURE_2D, f.tex);
-      gl.uniform2f(P.u.uPos, it.x, it.y);
+      gl.uniform2f(P.u.uPos, it.x, it.y - sy);
       gl.uniform2f(P.u.uSize, w, h);
       gl.uniform1f(P.u.uRot, it.rot);
       gl.uniform1f(P.u.uGlow, (it.pulse || 0) * 0.25);
       gl.uniform1f(P.u.uGrow, shadow ? 1.25 : 1);
       if (shadow) {
-        const off = it.size * 0.09 + 6;
+        const lift = { bridge: 0.1, pagoda: 0.16, boulder: 0.1, shore: 0.05 }[it.kind] ?? 0.09;
+        const off = Math.min(h, w) * lift + 6;
         gl.uniform2f(P.u.uOffset, off * 0.6, off);
-        gl.uniform1f(P.u.uShadow, pal.shadowAmt * 0.85);
+        gl.uniform1f(P.u.uShadow, pal.shadowAmt * (it.kind ? 1.15 : 0.85));
       } else {
         gl.uniform2f(P.u.uOffset, 0, 0);
         gl.uniform1f(P.u.uShadow, 0);
@@ -684,10 +763,14 @@ async function start() {
     gl.uniform1f(U.uFloorLight, pal.floorLight);
     gl.uniform3fv(U.uCausticCol, pal.caustic);
     gl.uniform1f(U.uCaustic, pal.causticAmt);
+    gl.uniform1f(U.uScroll, scrollY);
+    gl.uniform1f(U.uShoreY, world.shoreY);
+    gl.uniform3fv(U.uLand, pal.land);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    // keep the water mask in alpha untouched while drawing fish and shadows
+    gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
     drawKoi(pal, true);
     drawKoi(pal, false);
     drawSprites([...pads, ...lotus, ...petals], pal, true);
@@ -708,14 +791,16 @@ async function start() {
     gl.uniform1f(V.uAmbient, reduced ? 0.25 : 1);
     rippleData.fill(0);
     ripples.forEach((r, i) => {
-      rippleData.set([r.x, r.y, water - r.t0, r.s], i * 4);
+      rippleData.set([r.x, r.y - scrollY, water - r.t0, r.s], i * 4);
     });
     gl.uniform4fv(V.uRipples, rippleData);
     gl.uniform3fv(V.uSurface, pal.surface);
     gl.uniform1f(V.uSurfaceMix, pal.surfaceMix);
     gl.uniform3fv(V.uSpecCol, pal.spec);
     gl.uniform1f(V.uSpec, pal.specAmt);
-    gl.uniform2f(V.uMoon, moon.x, moon.y);
+    gl.uniform2f(V.uMoon, moon.x, moon.y - scrollY);
+    gl.uniform1f(V.uScroll, scrollY);
+    gl.uniform2f(V.uStill, world.stillA, world.stillB);
     gl.uniform1f(V.uMoonR, moon.r);
     gl.uniform1f(V.uDay, dayT);
     gl.uniform1f(V.uMoonPulse, reduced ? 0 : (Math.sin(time * 0.8) * 0.5 + 0.5) * 0.25);
@@ -729,12 +814,23 @@ async function start() {
     gl.uniform1f(V.uVeil, clamp(sy / (H * 0.8), 0, 1));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // 3. things floating on the surface
+    // 3. the garden: rocks on the pebbles and the shore, then things floating
+    //    on the water, the bridge above them, and the pagoda
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    if (garden.ready) {
+      const ground = [...garden.boulders, ...garden.shore];
+      drawSprites(ground, pal, true);
+      drawSprites(ground, pal, false);
+    }
     drawSprites(petals, pal, false);
     drawSprites(pads, pal, false);
     drawSprites(lotus, pal, false);
+    if (garden.ready) {
+      const above = [garden.bridge, garden.pagoda].filter(Boolean);
+      drawSprites(above, pal, true);
+      drawSprites(above, pal, false);
+    }
   }
 
   const placed = [];
@@ -762,7 +858,7 @@ async function start() {
       const c = Math.cos(k.angle), sn = Math.sin(k.angle);
       const lat = (k.curve || 0) * (along * L) ** 2 * 0.5;
       let x = k.x + c * (0.5 - along) * L - sn * lat;
-      let y = k.y + sn * (0.5 - along) * L + c * lat;
+      let y = k.y - sy + sn * (0.5 - along) * L + c * lat;
       x = clamp(x, k.pillW / 2 + 6, W - k.pillW / 2 - 6);
       y = clamp(y, k.pillH / 2 + 6, H - k.pillH / 2 - 6);
       // tilt gently with the fish, never past what is comfortable to read
@@ -835,6 +931,7 @@ async function start() {
   document.addEventListener('visibilitychange', updateRunning);
 
   resize();
+  new ResizeObserver(() => layoutWorld()).observe(document.body);
   document.fonts?.ready.then(() => {
     koi.forEach((k) => (k.pillW = 0));
     resize();
@@ -853,7 +950,8 @@ async function start() {
     tap,
     setDay,
     setRose,
-    get moon() { return { ...moon }; },
+    get moon() { return { ...moon, y: moon.y - scrollY }; },
+    get world() { return { ...world }; },
     get state() { return { dayT, roseT, pal: lastPal }; },
     get lotus() { return lotus.map((l) => ({ x: l.x, y: l.y })); },
     get koi() { return koi.map((k) => ({ x: k.x, y: k.y, angle: k.angle, angVel: k.angVel, speed: k.speed, L: k.L, sx: k.sx, sy: k.sy, target: k.target, pill: !!k.pill })); },

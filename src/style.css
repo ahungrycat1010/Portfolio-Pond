@@ -218,6 +218,18 @@ body {
   box-shadow: 0 0 0 2px var(--pill-line);
 }
 
+/* room for the shoreline between the pond and the pebble ground */
+#market-views {
+  padding-top: 26vh;
+}
+
+/* a stretch of still pond with the bridge across it */
+.interlude {
+  height: 85vh;
+  height: 85svh;
+  pointer-events: none;
+}
+
 /* ---------------------------------------------------------------- content */
 .content {
   position: relative;

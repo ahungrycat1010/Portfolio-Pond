@@ -411,5 +411,37 @@
   "file": "floor.webp",
   "w": 2048,
   "h": 1143
+ },
+ "garden": {
+  "bridge": {
+   "file": "garden-bridge.webp",
+   "w": 1400,
+   "h": 327
+  },
+  "shore": {
+   "file": "garden-shore.webp",
+   "w": 1400,
+   "h": 289
+  },
+  "boulder1": {
+   "file": "garden-boulder1.webp",
+   "w": 600,
+   "h": 599
+  },
+  "boulder2": {
+   "file": "garden-boulder2.webp",
+   "w": 600,
+   "h": 448
+  },
+  "boulder3": {
+   "file": "garden-boulder3.webp",
+   "w": 600,
+   "h": 443
+  },
+  "pagoda": {
+   "file": "garden-pagoda.webp",
+   "w": 760,
+   "h": 796
+  }
  }
 }

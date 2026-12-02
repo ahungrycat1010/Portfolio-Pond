@@ -23,7 +23,15 @@ uniform float uDepthMix;
 uniform float uFloorLight;
 uniform vec3 uCausticCol;
 uniform float uCaustic;
+uniform float uScroll;    // page scroll (css px): the ground is one long map
+uniform float uShoreY;    // world y where the pond meets the pebble ground
+uniform vec3 uLand;       // light on the dry ground (moonlit / daylight)
 out vec4 o;
+
+// the wavy line where water meets the pebble ground
+float shoreAt(float x) {
+  return uShoreY + sin(x * 0.011) * 22.0 + sin(x * 0.027 + 1.3) * 12.0;
+}
 
 // Classic trig-iteration water caustic, tuned soft.
 float caustic(vec2 p, float t) {
@@ -42,18 +50,32 @@ float caustic(vec2 p, float t) {
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
-  vec2 uv = (p - uFloorRect.xy) / uFloorRect.zw;
+  vec2 w = vec2(p.x, p.y + uScroll);            // world position
+  vec2 uv = (w - uFloorRect.xy) / uFloorRect.zw;
   if (uFloorRot > 0.5) uv = vec2(uv.y, 1.0 - uv.x);
+
+  // dry pebble ground beyond the shore: crisp, lit by moon or sun, a little
+  // darker and wetter right at the water's edge
+  float d = w.y - shoreAt(w.x);
+  float waterMask = 1.0 - smoothstep(-6.0, 6.0, d);
+  // soft focus and calmer contrast, so text on top stays easy to read
+  vec3 dry = texture(uFloor, uv, 1.4).rgb;
+  vec3 dryAvg = textureLod(uFloor, uv, 6.0).rgb;
+  dry = mix(dryAvg, dry, 0.55);
+  dry = mix(dry, vec3(dot(dry, vec3(0.333))), 0.3);
+  dry *= uLand * mix(0.72, 1.0, smoothstep(0.0, 90.0, d));
+
   // pebbles sit under deep water: soften, calm the contrast, mute colour
   vec3 floorCol = texture(uFloor, uv, 2.6).rgb;
   vec3 local = textureLod(uFloor, uv, 6.0).rgb;
   floorCol = mix(local, floorCol, 0.45);
   floorCol = mix(floorCol, vec3(dot(floorCol, vec3(0.333))), 0.25);
-  float c = caustic(p / 260.0 + vec2(2.0, 7.0), uTime * 0.35);
-  c = c * 0.75 + caustic(p / 170.0 - vec2(3.0), uTime * 0.27 + 4.0) * 0.35;
+  float c = caustic(w / 260.0 + vec2(2.0, 7.0), uTime * 0.35);
+  c = c * 0.75 + caustic(w / 170.0 - vec2(3.0), uTime * 0.27 + 4.0) * 0.35;
   vec3 col = floorCol * uFloorLight + floorCol * uCausticCol * c * uCaustic;
   col = mix(col, uDeep, uDepthMix);
-  o = vec4(col, 1.0);
+  // alpha carries the water mask to the surface pass
+  o = vec4(mix(dry, col, waterMask), waterMask);
 }`;
 
 // ---------------------------------------------------------------- koi
@@ -205,10 +227,12 @@ uniform float uMoonPulse;
 uniform vec3 uVignette;
 uniform float uVignetteAmt;
 uniform float uVeil;         // 0 on the pond front page .. 1 while reading below
+uniform float uScroll;
+uniform vec2 uStill;         // world y range over which the swell dies down
 uniform vec4 uCalm;          // centre.xy, radii.xy of the welcome text
 out vec4 o;
 
-vec2 gradAt(vec2 p) {
+vec2 gradAt(vec2 p, float still) {
   vec2 g = vec2(0.0);
   // gentle ambient swell: a few long, slow, crossing waves
   float t = uTime;
@@ -216,7 +240,7 @@ vec2 gradAt(vec2 p) {
   g += vec2(-0.5, 0.86)* cos(dot(p, vec2(-0.5, 0.86)) / 63.0 + t * 0.71) * 0.38;
   g += vec2(0.96, -0.28)* cos(dot(p, vec2(0.96, -0.28)) / 41.0 - t * 0.9) * 0.22;
   g += vec2(0.2, 0.98) * cos(dot(p, vec2(0.2, 0.98)) / 27.0 + t * 1.2) * 0.12;
-  g *= uAmbient;
+  g *= uAmbient * still;
   for (int i = 0; i < ${MAX_RIPPLES}; i++) {
     vec4 r = uRipples[i];
     if (r.w <= 0.0) continue;
@@ -239,7 +263,12 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 void main() {
   vec2 frag = gl_FragCoord.xy;
   vec2 p = vec2(frag.x, uRes.y * uDpr - frag.y) / uDpr;
-  vec2 g = gradAt(p);
+  vec4 here = texture(uScene, frag / uDpr / uRes);
+  float wet = here.a;                    // 1 over water, 0 over the pebble ground
+  vec3 land = here.rgb;
+  // the lively landing pond gradually stills as you scroll down
+  float still = 1.0 - 0.88 * smoothstep(uStill.x, uStill.y, p.y + uScroll);
+  vec2 g = gradAt(p, still) * wet;
 
   // refraction of the floor + fish
   vec2 off = g * 5.0;
@@ -267,11 +296,14 @@ void main() {
   float sunHalo = exp(-md / (uMoonR * 2.2)) * 0.35 + exp(-md / (uMoonR * 7.0)) * 0.12;
   col += sunCol * (sunHalo + smoothstep(uMoonR * 0.9, uMoonR * 0.4, md) * 0.25) * uDay * (1.0 + uMoonPulse * 0.6);
 
+  // everything above is water; the pebble ground just shows through as is
+  col = mix(land, col, wet);
+
   // a calm, softly hazed patch of water behind the welcome words
   vec2 cq = (p - uCalm.xy) / max(uCalm.zw, vec2(1.0));
   col = mix(col, uSurface, exp(-dot(cq, cq) * 1.6) * 0.28);
 
-  col = mix(col, uSurface, uVeil * 0.32);
+  col = mix(col, uSurface, uVeil * mix(0.3, 0.26, wet));
 
   // vignette
   vec2 q = (p / uRes - 0.5) * vec2(uRes.x / max(uRes.y, 1.0), 1.0);

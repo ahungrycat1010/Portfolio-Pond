@@ -213,7 +213,7 @@ async function start() {
   // The page is one long garden seen from above. Positions below are in
   // world (page) pixels: screen y = world y - scrollY.
   const world = { shoreY: 1e6, bridgeY: -1e6, stillA: 1e6, stillB: 1e6 };
-  const garden = { ready: false, tex: {}, bridge: null, shore: [], boulders: [], pagoda: null };
+  const garden = { ready: false, tex: {}, bridge: null, shore: [], boulders: [], stones: [], pagoda: null };
   const interlude = document.querySelector('.interlude');
   Promise.all(Object.entries(manifest.garden || {}).map(([name, g]) =>
     loadTexture(g.file).then((t) => (garden.tex[name] = { ...g, tex: t.tex }))))
@@ -350,43 +350,106 @@ async function start() {
 
   function layoutWorld() {
     const top = (el) => el.getBoundingClientRect().top + scrollY;
-    const mv = document.getElementById('market-views');
     const bf = document.getElementById('beyond-finance');
-    if (!mv || !bf || !W) return;
-    world.shoreY = top(mv) + H * 0.06; // in the open gap above "market views"
-    world.bridgeY = interlude ? top(interlude) + interlude.offsetHeight * 0.5 : H * 1.4;
+    if (!bf || !interlude || !W) return;
+    const iTop = top(interlude);
+    const iH = interlude.offsetHeight;
+    // the pond ends where the bridge lands: the bottom of the still stretch
+    world.shoreY = iTop + iH;
+    world.bridgeY = iTop + iH * 0.5;
     world.stillA = H * 0.7;
-    world.stillB = Math.max(world.stillA + 1, world.bridgeY - H * 0.15);
-    if (pads[2]) pads[2].hy = world.bridgeY + Math.min(H * 0.28, 220);
+    world.stillB = Math.max(world.stillA + 1, iTop + iH * 0.3);
+    if (pads[2]) pads[2].hy = iTop + iH * 0.45;
     if (!garden.ready) return;
     const T = garden.tex;
     const small = W < 700;
-    // the bridge spans the pond from bank to bank
-    garden.bridge = { f: T.bridge, x: W / 2, y: world.bridgeY, size: Math.max(W * 1.06, 560), rot: 0, kind: 'bridge' };
+
+    // the arched bridge runs down the page, from the still water onto the shore
+    const bTop = iTop + iH * 0.1, bEnd = world.shoreY + (small ? 34 : 46);
+    const bLen = bEnd - bTop;
+    const bW = bLen * (T.bridge.w / T.bridge.h);
+    garden.bridge = { f: T.bridge, x: W / 2, y: (bTop + bEnd) / 2, size: bLen, rot: 0, kind: 'bridge' };
+
     // a band of mossy rocks along the shore
     garden.shore = [];
     const tile = clamp(W * 0.55, 380, 860);
     for (let x = -tile * 0.3, i = 0; x < W + tile * 0.5; x += tile * 0.86, i++) {
       garden.shore.push({ f: T.shore, x, y: world.shoreY + 6 + (i % 2 ? 8 : -4), size: tile, rot: i % 2 ? Math.PI : 0, kind: 'shore' });
     }
-    // mossy boulders scattered over the pebble ground, mostly at the sides
-    const bs = clamp(Math.min(W, H) * (small ? 0.36 : 0.26), 130, 300);
+
+    // the pagoda, turned 45 degrees with its steps on the lower-left face
     const bfTop = top(bf);
-    const spots = [
-      ['boulder1', small ? 0.1 : 0.07, world.shoreY + H * 0.55, 1.0, 0.4],
-      ['boulder2', small ? 0.92 : 0.94, world.shoreY + H * 1.25, 0.95, 2.1],
-      ['boulder3', small ? 0.08 : 0.06, (world.shoreY + bfTop) / 2 + H * 0.3, 0.9, 1.2],
-      ['boulder1', small ? 0.9 : 0.93, bfTop - H * 0.35, 0.7, 3.6],
-      ['boulder2', small ? 0.12 : 0.08, bfTop + H * 0.85, 0.8, 5.0],
-    ];
-    garden.boulders = spots
-      .filter(([, , y]) => y > world.shoreY + 60)
-      .map(([name, fx, y, s, rot]) => ({ f: T[name], x: W * fx, y, size: bs * s, rot, kind: 'boulder' }));
-    // a little pagoda on the right, by "beyond finance"
-    // seen from a high three-quarter angle, so it stands upright on the pebbles
-    // (on phones it sits in the open gap just above the heading, clear of the text)
     const ps = small ? clamp(W * 0.42, 150, 220) : clamp(Math.min(W, H) * 0.48, 190, 440);
-    garden.pagoda = { f: T.pagoda, x: W - ps * (small ? 0.42 : 0.5), y: small ? bfTop + ps * 0.62 : bfTop + H * 0.33, size: ps, rot: 0, kind: 'pagoda' };
+    const pg = { f: T.pagoda, x: W - ps * (small ? 0.42 : 0.5), y: small ? bfTop + ps * 0.62 : bfTop + H * 0.33, size: ps, rot: 0, kind: 'pagoda' };
+    garden.pagoda = pg;
+
+    // stepping stones: from the foot of the bridge, curving out to the right
+    // margin, down the side of the page, and round to the pagoda's steps
+    const margin = Math.max(0, (W - Math.min(W - 48, 1080)) / 2);
+    const gx = small ? W - 16 : W - Math.max(40, margin * 0.55);
+    const steps = [pg.x - ps * 0.4, pg.y + ps * 0.34];
+    const way = [
+      [W / 2, bEnd - 10],
+      [W / 2 + (gx - W / 2) * 0.45, bEnd + H * 0.22],
+      [gx, bEnd + H * 0.55],
+      [gx, pg.y - ps * 1.3],
+      [pg.x - ps * 0.82, pg.y - ps * 0.45],
+      [pg.x - ps * 0.74, pg.y + ps * 0.2],
+      steps,
+    ];
+    const ss = small ? 34 : clamp(W * 0.034, 40, 58);
+    const pts = [];
+    const cr = (p0, p1, p2, p3, t) => {
+      const t2 = t * t, t3 = t2 * t;
+      return [0, 1].map((k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3));
+    };
+    for (let i = 0; i < way.length - 1; i++) {
+      const p0 = way[Math.max(0, i - 1)], p1 = way[i], p2 = way[i + 1], p3 = way[Math.min(way.length - 1, i + 2)];
+      for (let t = 0; t < 1; t += 0.02) pts.push(cr(p0, p1, p2, p3, t));
+    }
+    pts.push(steps);
+    garden.stones = [];
+    let acc = ss * 1.4, rng = 7;
+    const rnd = () => ((rng = (rng * 16807) % 2147483647) / 2147483647);
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      acc += Math.hypot(x1 - x0, y1 - y0);
+      if (acc < ss * 1.45) continue;
+      // the pavilion stands on its own footprint: no stones underneath it
+      const ex = (x1 - pg.x) / (ps * 0.47), ey = (y1 - pg.y) / (ps * 0.5);
+      if (ex * ex + ey * ey < 1) continue;
+      acc = 0;
+      const nx = -(y1 - y0), ny = x1 - x0, nl = Math.hypot(nx, ny) || 1;
+      const j = (rnd() - 0.5) * ss * 0.35;
+      garden.stones.push({ f: T.stone, x: x1 + (nx / nl) * j, y: y1 + (ny / nl) * j, size: ss * (0.85 + rnd() * 0.3), rot: rnd() * 6.28, kind: 'stone' });
+    }
+
+    // mossy boulders: by the bridge landing, on the pond banks, along the
+    // pebble ground and gathered round the pagoda, clear of the path
+    const bs = clamp(Math.min(W, H) * (small ? 0.34 : 0.24), 120, 280);
+    const spots = [
+      ['boulder3', W / 2 - bW * 0.5 - bs * 0.48, world.shoreY - 6, 0.66, 0.3],
+      ['boulder1', W / 2 + bW * 0.5 + bs * 0.4, world.shoreY + 14, 0.62, 2.0],
+      ['boulder2', W * 0.03, iTop + iH * 0.28, 0.9, 1.1],
+      ['boulder1', W * 0.98, iTop + iH * 0.7, 0.8, 4.2],
+    ];
+    const side = [['boulder1', 0.4], ['boulder2', 2.6], ['boulder3', 4.1]];
+    let n = 0;
+    for (let y = world.shoreY + H * 0.45; y < pg.y - ps * 1.2; y += H * 0.62, n++) {
+      const [name, rot] = side[n % 3];
+      const left = n % 2 === 0;
+      spots.push([name, left ? W * (small ? 0.04 : 0.05) : W + bs * 0.22, y, left ? 0.95 : 0.85, rot]);
+    }
+    spots.push(
+      ['boulder2', pg.x + ps * 0.42, pg.y + ps * 0.44, 0.62, 0.9],
+      ['boulder1', pg.x + ps * 0.12, pg.y - ps * 0.52, 0.55, 3.3],
+      ['boulder3', pg.x - ps * 0.05, pg.y + ps * 0.72, 0.5, 5.2],
+      ['boulder2', W * 0.06, bfTop + H * 0.9, 0.8, 1.7],
+    );
+    const nearPath = (x, y, r) => garden.stones.some((t) => Math.hypot(t.x - x, t.y - y) < r + ss * 0.6);
+    garden.boulders = spots
+      .map(([name, x, y, sc, rot]) => ({ f: T[name], x, y, size: bs * sc, rot, kind: 'boulder' }))
+      .filter((b) => !nearPath(b.x, b.y, b.size * 0.42));
   }
 
   // ---------------------------------------------------------------- interaction
@@ -730,7 +793,7 @@ async function start() {
       gl.uniform1f(P.u.uGlow, (it.pulse || 0) * 0.25);
       gl.uniform1f(P.u.uGrow, shadow ? 1.25 : 1);
       if (shadow) {
-        const lift = { bridge: 0.1, pagoda: 0.07, boulder: 0.1, shore: 0.05 }[it.kind] ?? 0.09;
+        const lift = { bridge: 0.1, pagoda: 0.07, boulder: 0.1, shore: 0.05, stone: 0.04 }[it.kind] ?? 0.09;
         const off = Math.min(h, w) * lift + 6;
         gl.uniform2f(P.u.uOffset, off * 0.6, off);
         gl.uniform1f(P.u.uShadow, pal.shadowAmt * (it.kind ? 1.15 : 0.85));
@@ -821,7 +884,7 @@ async function start() {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (garden.ready) {
-      const ground = [...garden.boulders, ...garden.shore];
+      const ground = [...garden.stones, ...garden.shore, ...garden.boulders];
       drawSprites(ground, pal, true);
       drawSprites(ground, pal, false);
     }

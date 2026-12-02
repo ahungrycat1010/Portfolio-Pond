@@ -18,18 +18,22 @@ PIECES = {  # name: max width in px
     'boulder2': 600,
     'boulder3': 600,
     'pagoda': 760,
+    'stone': 220,
 }
+# which source image each piece comes from (newer versions replace older ones)
+SOURCE = {'bridge': 'bridge_arch', 'pagoda': 'pagoda45'}
 
 garden = {}
 for name, max_w in PIECES.items():
-    src = 'pagoda34' if name == 'pagoda' else name  # three-quarter view pavilion
-    im = Image.open(os.path.join(SRC, f'{src}.png')).convert('RGBA')
+    im = Image.open(os.path.join(SRC, f'{SOURCE.get(name, name)}.png')).convert('RGBA')
+    if name == 'bridge':
+        im = im.rotate(90, expand=True)  # the bridge runs down the page
     a = np.asarray(im)[..., 3]
     ys, xs = np.nonzero(a > 8)
     pad = 6
     im = im.crop((max(0, xs.min() - pad), max(0, ys.min() - pad),
                   min(im.width, xs.max() + 1 + pad), min(im.height, ys.max() + 1 + pad)))
-    size, nbytes = save_webp(im, f'garden-{name}.webp', max_w, 74)
+    size, nbytes = save_webp(im, f'garden-{name}.webp', 360 if name == 'bridge' else max_w, 74)
     garden[name] = {'file': f'garden-{name}.webp', 'w': size[0], 'h': size[1]}
     print(f'garden-{name}: {size} {nbytes // 1024} KB')
 

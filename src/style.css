@@ -218,11 +218,6 @@ body {
   box-shadow: 0 0 0 2px var(--pill-line);
 }
 
-/* room for the shoreline between the pond and the pebble ground */
-#market-views {
-  padding-top: 26vh;
-}
-
 /* phones: room above "beyond finance" for the little pagoda */
 @media (max-width: 699px) {
   #beyond-finance {
@@ -230,10 +225,10 @@ body {
   }
 }
 
-/* a stretch of still pond with the bridge across it */
+/* a stretch of still pond; the arched bridge runs down it onto the shore */
 .interlude {
-  height: 85vh;
-  height: 85svh;
+  height: 90vh;
+  height: 90svh;
   pointer-events: none;
 }
 

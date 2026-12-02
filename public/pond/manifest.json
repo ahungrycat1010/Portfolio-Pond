@@ -415,8 +415,8 @@
  "garden": {
   "bridge": {
    "file": "garden-bridge.webp",
-   "w": 1400,
-   "h": 327
+   "w": 360,
+   "h": 1035
   },
   "shore": {
    "file": "garden-shore.webp",
@@ -441,7 +441,12 @@
   "pagoda": {
    "file": "garden-pagoda.webp",
    "w": 760,
-   "h": 943
+   "h": 806
+  },
+  "stone": {
+   "file": "garden-stone.webp",
+   "w": 220,
+   "h": 176
   }
  }
 }

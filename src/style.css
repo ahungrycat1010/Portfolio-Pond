@@ -223,6 +223,13 @@ body {
   padding-top: 26vh;
 }
 
+/* phones: room above "beyond finance" for the little pagoda */
+@media (max-width: 699px) {
+  #beyond-finance {
+    padding-top: calc(12vh + 200px);
+  }
+}
+
 /* a stretch of still pond with the bridge across it */
 .interlude {
   height: 85vh;

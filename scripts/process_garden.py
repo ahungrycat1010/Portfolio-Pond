@@ -22,7 +22,8 @@ PIECES = {  # name: max width in px
 
 garden = {}
 for name, max_w in PIECES.items():
-    im = Image.open(os.path.join(SRC, f'{name}.png')).convert('RGBA')
+    src = 'pagoda34' if name == 'pagoda' else name  # three-quarter view pavilion
+    im = Image.open(os.path.join(SRC, f'{src}.png')).convert('RGBA')
     a = np.asarray(im)[..., 3]
     ys, xs = np.nonzero(a > 8)
     pad = 6

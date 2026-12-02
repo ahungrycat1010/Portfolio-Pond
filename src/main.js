@@ -383,8 +383,10 @@ async function start() {
       .filter(([, , y]) => y > world.shoreY + 60)
       .map(([name, fx, y, s, rot]) => ({ f: T[name], x: W * fx, y, size: bs * s, rot, kind: 'boulder' }));
     // a little pagoda on the right, by "beyond finance"
-    const ps = clamp(Math.min(W, H) * (small ? 0.5 : 0.4), 170, 380);
-    garden.pagoda = { f: T.pagoda, x: W - ps * (small ? 0.42 : 0.62), y: bfTop + H * 0.35, size: ps, rot: 0, kind: 'pagoda' };
+    // seen from a high three-quarter angle, so it stands upright on the pebbles
+    // (on phones it sits in the open gap just above the heading, clear of the text)
+    const ps = small ? clamp(W * 0.42, 150, 220) : clamp(Math.min(W, H) * 0.48, 190, 440);
+    garden.pagoda = { f: T.pagoda, x: W - ps * (small ? 0.42 : 0.5), y: small ? bfTop + ps * 0.62 : bfTop + H * 0.33, size: ps, rot: 0, kind: 'pagoda' };
   }
 
   // ---------------------------------------------------------------- interaction
@@ -728,7 +730,7 @@ async function start() {
       gl.uniform1f(P.u.uGlow, (it.pulse || 0) * 0.25);
       gl.uniform1f(P.u.uGrow, shadow ? 1.25 : 1);
       if (shadow) {
-        const lift = { bridge: 0.1, pagoda: 0.16, boulder: 0.1, shore: 0.05 }[it.kind] ?? 0.09;
+        const lift = { bridge: 0.1, pagoda: 0.07, boulder: 0.1, shore: 0.05 }[it.kind] ?? 0.09;
         const off = Math.min(h, w) * lift + 6;
         gl.uniform2f(P.u.uOffset, off * 0.6, off);
         gl.uniform1f(P.u.uShadow, pal.shadowAmt * (it.kind ? 1.15 : 0.85));

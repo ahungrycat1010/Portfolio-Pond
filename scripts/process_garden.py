@@ -12,22 +12,17 @@ from process_art import OUT, ROOT, save_webp  # noqa: E402
 
 SRC = os.path.join(ROOT, 'art-src', 'garden')
 PIECES = {  # name: max width in px
-    'bridge': 1400,
-    'shore': 1400,
     'boulder1': 600,
     'boulder2': 600,
     'boulder3': 600,
     'pagoda': 760,
-    'stone': 220,
 }
 # which source image each piece comes from (newer versions replace older ones)
-SOURCE = {'bridge': 'bridge_arch', 'pagoda': 'pagoda45'}
+SOURCE = {'bridge': 'bridge_arch', 'pagoda': 'pagoda_roof'}
 
 garden = {}
 for name, max_w in PIECES.items():
     im = Image.open(os.path.join(SRC, f'{SOURCE.get(name, name)}.png')).convert('RGBA')
-    if name == 'bridge':
-        im = im.rotate(90, expand=True)  # the bridge runs down the page
     a = np.asarray(im)[..., 3]
     ys, xs = np.nonzero(a > 8)
     pad = 6

@@ -225,10 +225,10 @@ body {
   }
 }
 
-/* a stretch of still pond; the arched bridge runs down it onto the shore */
+/* a short stretch of still water between the koi pond and the pebbles */
 .interlude {
-  height: 90vh;
-  height: 90svh;
+  height: 45vh;
+  height: 45svh;
   pointer-events: none;
 }
 

@@ -413,16 +413,6 @@
   "h": 1143
  },
  "garden": {
-  "bridge": {
-   "file": "garden-bridge.webp",
-   "w": 360,
-   "h": 1035
-  },
-  "shore": {
-   "file": "garden-shore.webp",
-   "w": 1400,
-   "h": 289
-  },
   "boulder1": {
    "file": "garden-boulder1.webp",
    "w": 600,
@@ -441,12 +431,7 @@
   "pagoda": {
    "file": "garden-pagoda.webp",
    "w": 760,
-   "h": 806
-  },
-  "stone": {
-   "file": "garden-stone.webp",
-   "w": 220,
-   "h": 176
+   "h": 775
   }
  }
 }

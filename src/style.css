@@ -218,6 +218,13 @@ body {
   box-shadow: 0 0 0 2px var(--pill-line);
 }
 
+/* a short stretch of still water between the koi pond and the pebbles */
+.interlude {
+  height: 45vh;
+  height: 45svh;
+  pointer-events: none;
+}
+
 /* ---------------------------------------------------------------- content */
 .content {
   position: relative;

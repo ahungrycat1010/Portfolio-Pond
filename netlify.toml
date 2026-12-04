@@ -18,13 +18,14 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# Pond art and slides change rarely.
+# Pond art keeps the same file names when it is regenerated, so browsers
+# re-check it on every visit (unchanged files are not downloaded again).
 [[headers]]
   for = "/pond/*"
   [headers.values]
-    Cache-Control = "public, max-age=604800"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/slides/*"
   [headers.values]
-    Cache-Control = "public, max-age=604800"
+    Cache-Control = "public, max-age=86400"

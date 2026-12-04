@@ -1,6 +1,6 @@
 import * as S from './shaders.js';
 
-const LINKEDIN = 'https://www.linkedin.com/in/callista-ramadhany-396b6b395';
+const LINKEDIN = 'https://www.linkedin.com/in/callista-j-ramadhany-396b6b395?utm_source=share_via&utm_content=profile&utm_medium=member_ios';
 const GITHUB = 'https://github.com/ahungrycat1010';
 // koi that carry little pill tags: external LinkedIn links + jumps to page sections
 const PILLS = [

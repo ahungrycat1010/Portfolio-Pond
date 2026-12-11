@@ -21,7 +21,7 @@ npm run build    # static site in dist/
 
 The pieces in `public/pond/` were generated with Higgsfield, seen from directly above. Raw images are kept out of git in `art-src/`.
 
-- **Stamps, cross-stitch motifs (two sheets), plain cake, ScoutKin spyglass**: GPT Image 2.6 (art-src/pastel).
+- **Stamps, cross-stitch motifs (two sheets), plain cake, waving ScoutKin (from your character, art-src/scout)**: GPT Image 2.6 (art-src/pastel).
 - **Koi**: GPT Image 2.6, high quality, 2k, transparent background, one image per variety (`scripts/gen_koi_v2.sh`). `scripts/process_koi_v2.py` trims each one, fades fins and tails to about 40% at the tips, saves compressed `.webp` files and writes the body and fin measurements into `public/pond/manifest.json` for the shader.
 - **Pads, lotus, petals and floor**: Nano Banana 2 at 2k, generated as sprite sheets and cut up by `scripts/process_art.py`. The plants were keyed from a black background.
 

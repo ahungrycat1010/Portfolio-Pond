@@ -87,15 +87,15 @@ body {
   pointer-events: none;
 }
 
-/* the water sits behind the whole page and stays put while you scroll */
+/* the koi pond fills the landing screen and scrolls away with it */
 #pond {
-  position: fixed;
+  position: absolute;
   left: 0;
   top: 0;
   width: 100%;
-  height: 100vh;
-  height: 100lvh;
+  height: 100%;
   display: block;
+  pointer-events: auto;
   touch-action: pan-y; /* vertical swipes scroll the page; taps still reach the pond */
   cursor: default;
   opacity: 0;
@@ -158,7 +158,7 @@ body {
 }
 
 .pills {
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
@@ -218,29 +218,418 @@ body {
   box-shadow: 0 0 0 2px var(--pill-line);
 }
 
-/* a short stretch of still water between the koi pond and the pebbles */
-.interlude {
-  height: 45vh;
-  height: 45svh;
+/* ---------------------------------------------------------------- pastel pages
+   Below the pond everything sits on plain pastel pink, in its own light
+   palette, whatever the pond's night / day / rose mode is. */
+body {
+  background: #fbe3ea;
+}
+
+.content,
+.dashnav,
+.down {
+  --ink: #4b2a36;
+  --ink-soft: rgba(75, 42, 54, 0.72);
+  --glow: transparent;
+  --pill-bg: rgba(255, 255, 255, 0.72);
+  --pill-line: rgba(75, 42, 54, 0.16);
+  --bg: #fbe3ea;
+  --card: rgba(255, 255, 255, 0.66);
+  --title-from: #6b3347;
+  --title-to: #e27a9e;
+  color: var(--ink);
+}
+
+.content .card,
+.content .chips li,
+.content .comp-group,
+.content .decision {
+  background: rgba(255, 255, 255, 0.66);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 10px 30px rgba(170, 90, 115, 0.12);
+}
+
+.content .chg.is-up::first-letter { color: #2f8a5f; }
+.content .chg.is-down::first-letter { color: #c4466a; }
+
+/* ---------------------------------------------------------------- dashboard header */
+.dashnav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px max(24px, calc((100% - 1080px) / 2));
+  background: rgba(251, 227, 234, 0.82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--pill-line);
+}
+
+.dashnav-brand {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--title-from);
+  text-decoration: none;
+}
+
+.dashnav-links {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dashnav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.dashnav-links a {
+  flex: none;
+  padding: 7px 14px 8px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dashnav-links a:hover,
+.dashnav-links a:focus-visible {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.6);
+  outline: none;
+}
+
+.dashnav-links a.is-active {
+  color: #fff;
+  background: #e27a9e;
+}
+
+@media (max-width: 699px) {
+  .dashnav {
+    padding: 10px 16px;
+  }
+  .dashnav-brand {
+    display: none;
+  }
+  .dashnav-links a {
+    padding: 6px 11px 7px;
+    font-size: 0.85rem;
+  }
+}
+
+.section {
+  scroll-margin-top: 64px;
+}
+
+/* ---------------------------------------------------------------- the wheel */
+.wheel {
+  position: relative;
+  pointer-events: auto;
+}
+
+.wheel-stage {
+  position: relative;
+  perspective: 1800px;
+  perspective-origin: 50% 40%;
+  overflow: visible;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wheel-track {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.wheel-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(460px, 82vw);
+  margin: 0;
+  backface-visibility: hidden;
+  transition: transform 0.8s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.6s ease;
+  cursor: pointer;
+}
+
+.wheel-card.is-front {
+  cursor: auto;
+}
+
+.wheel.is-dragging .wheel-card,
+.wheel.is-reduced .wheel-card {
+  transition: none;
+}
+
+.wheel-card .tag {
+  margin-bottom: 0.4rem;
+}
+
+.wheel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.wheel-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--pill-line);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.wheel-btn:hover,
+.wheel-btn:focus-visible {
+  background: #fff;
+  outline: none;
+}
+
+.wheel-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.wheel-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(75, 42, 54, 0.22);
+  cursor: pointer;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.wheel-dot.is-on {
+  width: 24px;
+  border-radius: 999px;
+  background: #e27a9e;
+}
+
+/* competitions on the wheel: text left, slide thumbnail right, stamp corner */
+.comp-card {
+  width: min(820px, 88vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 26px;
+  align-items: center;
+  padding: 30px 30px 28px;
+  border-radius: 24px;
+  border: 1px solid var(--pill-line);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 14px 40px rgba(170, 90, 115, 0.16);
+}
+
+.comp-card-text h4 {
+  margin: 0.35rem 0 0.5rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+.comp-card-text p {
+  margin: 0;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.comp-card-text .comp-meta {
+  margin-top: 0.4rem;
+}
+
+.comp-card-media .comp-thumb {
+  aspect-ratio: 4 / 3;
+}
+
+.comp-card-soon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  border: 1px dashed var(--pill-line);
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.stamp {
+  position: absolute;
+  top: -22px;
+  right: -14px;
+  width: 92px;
+  height: auto;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 6px 10px rgba(120, 60, 80, 0.22));
   pointer-events: none;
+}
+
+@media (max-width: 699px) {
+  .comp-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 24px 20px 22px;
+  }
+  .comp-card-media {
+    order: -1;
+  }
+  .stamp {
+    width: 70px;
+    top: -16px;
+    right: -8px;
+  }
+}
+
+/* ---------------------------------------------------------------- beyond finance + cake */
+.bf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 40px;
+  align-items: start;
+}
+
+.cake-station {
+  position: relative;
+  padding: 22px 22px 18px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #fff6f0, #fbe9dd);
+  border: 1px solid var(--pill-line);
+  box-shadow: 0 16px 44px rgba(170, 90, 115, 0.18);
+  pointer-events: auto;
+}
+
+.cake-bubble {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 8px 14px;
+  border-radius: 14px 14px 14px 4px;
+  background: #fff;
+  font-size: 0.9rem;
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgba(170, 90, 115, 0.12);
+}
+
+.cake-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  border-radius: 50%;
+}
+
+.cake-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.cake-colors,
+.cake-sizes,
+.cake-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cake-color {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--pill-line);
+  cursor: pointer;
+}
+
+.cake-color.is-on {
+  box-shadow: 0 0 0 3px #c96b4b;
+}
+
+.cake-sizes {
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(75, 42, 54, 0.08);
+}
+
+.cake-size,
+.cake-undo,
+.cake-clear {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.cake-size.is-on {
+  background: #4b2a36;
+  color: #fff;
+}
+
+.cake-undo,
+.cake-clear {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--pill-line);
+}
+
+.cake-clear {
+  background: #c96b4b;
+  color: #fff;
+  box-shadow: none;
+}
+
+@media (max-width: 799px) {
+  .bf-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------------------------------------------------------------- content */
 .content {
   position: relative;
   z-index: 1;
-  max-width: 1080px;
-  margin: 0 auto;
   padding: 4vh 24px 18vh;
-  /* empty water between cards still takes taps, ripples and koi-gathering */
-  pointer-events: none;
+  /* the wheels' side cards may reach past the screen edge: clip them here
+     rather than letting the page grow sideways on phones */
+  overflow-x: clip;
+}
+
+.content > section,
+.content > footer {
+  max-width: 1080px;
+  margin-inline: auto;
 }
 
 .content .card,
 .content .chips,
 .content a,
 .content .footer,
-.content .decision,
+.content .comp-group,
+.content .slider,
 .content .markets-status,
 .content h2,
 .content .lede {
@@ -575,6 +964,260 @@ body {
   max-width: 80ch;
 }
 
+/* ---------------------------------------------------------------- sliding panels */
+.slider {
+  --strip: 84px;
+  display: flex;
+  gap: 12px;
+  height: clamp(420px, 62vh, 540px);
+  pointer-events: auto;
+}
+
+.slide {
+  position: relative;
+  flex: 1 1 0;
+  min-width: var(--strip);
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--pill-line);
+  background: color-mix(in srgb, var(--bg) 58%, var(--tint) 42%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: flex-grow 0.75s cubic-bezier(0.65, 0, 0.35, 1), background-color var(--fade) ease;
+}
+
+.slide.is-open {
+  flex-grow: 9;
+  cursor: default;
+}
+
+/* the strip: the whole panel is the button while it is folded */
+.slide-tab {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0 22px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 0.35s ease;
+}
+
+.slide.is-open .slide-tab {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slide-tab:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ink-soft);
+  border-radius: 22px;
+}
+
+.slide-num {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--ink-soft);
+}
+
+.slide-name {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+
+/* the open content keeps a fixed width so it doesn't reflow while the
+   panel slides; the panel simply reveals more of it */
+.slide-body {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--open-w, 760px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.slide.is-open .slide-body {
+  opacity: 1;
+  transition: opacity 0.55s ease 0.3s;
+}
+
+.slide-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+  height: 100%;
+  padding: 28px 30px;
+  overflow: auto;
+}
+
+.slide-media .comp-thumb {
+  aspect-ratio: 4 / 3;
+}
+
+.slide-art {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 0;
+}
+
+.slide-art img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.35));
+  transform: scale(0.92) rotate(-8deg);
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s;
+}
+
+.slide.is-open .slide-art img {
+  transform: none;
+}
+
+.slide-text h4 {
+  margin: 0.5rem 0 0.5rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.slide-text p {
+  margin: 0;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.slide-text .comp-meta {
+  margin-bottom: 0.2rem;
+}
+
+.slide-soon {
+  grid-column: 1 / -1;
+  max-width: 46ch;
+}
+
+/* phones: the panels stack, and the open one unfolds downwards */
+@media (max-width: 699px) {
+  .slider {
+    flex-direction: column;
+    height: auto;
+    gap: 10px;
+  }
+
+  .slide {
+    flex: none;
+    min-width: 0;
+  }
+
+  .slide-tab {
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    width: 100%;
+    padding: 16px 20px;
+  }
+
+  .slide.is-open .slide-tab {
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .slide-name {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+
+  .slide-body {
+    position: static;
+    width: auto;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s ease;
+  }
+
+  .slide.is-open .slide-body {
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.5s ease 0.2s;
+  }
+
+  .slide-inner {
+    min-height: 0;
+    overflow: hidden;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 0 20px;
+    height: auto;
+  }
+
+  .slide.is-open .slide-inner {
+    padding-bottom: 22px;
+  }
+
+  .slide-art img {
+    max-height: 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide-body,
+  .slide-tab,
+  .slide-art img {
+    transition: none !important;
+  }
+}
+
+/* competitions, grouped by type */
+.comp-groups {
+  display: grid;
+  gap: 18px;
+}
+
+.comp-group {
+  padding: 22px 22px 6px;
+  border-radius: 20px;
+  border: 1px solid var(--pill-line);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.comp-group-title {
+  margin: 0 0 4px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.7rem;
+  color: var(--title-to);
+}
+
+.comp-group .comp-list {
+  margin-top: 8px;
+}
+
+.comp-empty {
+  display: block;
+  color: var(--ink-soft);
+}
+
 /* ---------------------------------------------------------------- market views */
 .markets-status {
   display: inline-flex;
@@ -841,4 +1484,642 @@ body.day .chg.is-down::first-letter { color: #c04848; }
 
 .noscript a {
   color: var(--ink);
+}
+
+/* ================================================================
+   Section personalities (each section its own little world)
+   ================================================================ */
+
+/* Yuji Mai for headings, the header name and the hobby labels */
+.section h2,
+.dashnav-brand {
+  font-family: 'Yuji Mai', 'Cormorant Garamond', Georgia, serif;
+  font-style: normal;
+  letter-spacing: 0.01em;
+}
+
+.section h2 {
+  font-size: clamp(2.3rem, 6.2vw, 4.2rem);
+  line-height: 1.15;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--h2, #6b3347);
+  filter: none;
+}
+
+.dashnav-brand {
+  font-size: 1.35rem;
+  color: #8a1e33;
+}
+
+/* a scalloped edge under the sticky header */
+.dashnav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+  background: radial-gradient(circle at 10px 0, rgba(251, 227, 234, 0.92) 9.5px, transparent 10px) 0 0 / 20px 10px repeat-x;
+  pointer-events: none;
+}
+
+/* section numbers sit in a sage heart, like a hand-cut sticker */
+.num-heart {
+  display: inline-grid;
+  place-items: center;
+  width: 58px;
+  height: 52px;
+  margin: 0 0 0.6rem;
+  padding-bottom: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 86 C20 64 2 46 4 26 C6 10 20 2 33 4 C42 6 47 12 50 20 C53 12 58 6 67 4 C80 2 94 10 96 26 C98 46 80 64 50 86 Z' fill='%234f6b57'/%3E%3C/svg%3E") center / contain no-repeat;
+  color: #f6b8c8;
+  font-family: 'Yuji Mai', serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  transform: rotate(-8deg);
+  text-shadow: none;
+}
+
+/* full-bleed coloured bands behind each section */
+.band {
+  position: relative;
+  isolation: isolate;
+  padding-top: 11vh;
+  padding-bottom: 11vh;
+}
+
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -2;
+  background: var(--band, transparent);
+}
+
+/* 01 market dashboard: a torn notebook page on a cherry band */
+.band-cherry {
+  --band: #b8324a;
+  --h2: #8a1e33;
+}
+
+.notepage {
+  position: relative;
+  padding: 58px clamp(20px, 4vw, 48px) 40px;
+  border-radius: 6px 6px 18px 18px;
+  background:
+    linear-gradient(rgba(226, 122, 158, 0.16) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, rgba(226, 122, 158, 0.16) 1px, transparent 1px) 0 0 / 26px 26px,
+    #fff8f1;
+  box-shadow: 0 20px 50px rgba(80, 10, 25, 0.28);
+}
+
+/* the punched holes left where the page was torn off the spiral */
+.notepage-holes {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 12px;
+  height: 30px;
+  background: radial-gradient(circle at 50% 50%, #b8324a 12.5px, transparent 13.5px) 0 0 / 44px 30px repeat-x;
+}
+
+.notepage .markets-status {
+  margin-top: -0.6rem;
+}
+
+/* 02 projects: candy stripes */
+.band-stripes {
+  --band: repeating-linear-gradient(90deg, #f6b3c6 0 30px, #fdebf1 30px 64px);
+  --h2: #9c2f52;
+}
+
+.band-stripes .section h2,
+.band-stripes > h2,
+.band-stripes > .lede {
+  text-shadow: 0 2px 0 #fdebf1;
+}
+
+.band-stripes > h2,
+.band-stripes > .lede,
+.band-stripes > .num-heart {
+  position: relative;
+}
+
+.band-stripes > .lede {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: rgba(253, 235, 241, 0.85);
+}
+
+/* 03 competitions: pink with cross-stitch motifs scattered behind */
+.band-pink {
+  --band: #fbd6e1;
+  --h2: #a93a62;
+}
+
+.stitches {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.stitches img {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: min(var(--w), 22vw);
+  height: auto;
+  rotate: var(--r);
+  scale: var(--flip, 1) 1;
+  opacity: 0.5;
+}
+
+/* lace around the competition thumbnails */
+[data-lace] {
+  position: relative;
+}
+
+[data-lace] > .comp-thumb {
+  position: relative;
+  z-index: 1;
+}
+
+/* 04 beyond finance: lavender band, scalloped club card */
+.band-lavender {
+  --band: #c9c3f3;
+  --h2: #5b2d6b;
+  padding-top: calc(11vh + 18px);
+}
+
+/* a checkerboard ribbon where the lavender begins */
+.band-lavender::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  top: 0;
+  height: 18px;
+  z-index: -1;
+  background: repeating-conic-gradient(#8a1e33 0 25%, #f6b3c6 0 50%) 0 0 / 18px 18px;
+}
+
+.club {
+  position: relative;
+  padding: clamp(36px, 5vw, 64px);
+}
+
+.club > .bf-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.hobby-stamps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hobby-stamps li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.hobby-stamps img {
+  width: 100%;
+  max-width: 110px;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(91, 45, 107, 0.2));
+  rotate: -5deg;
+  transition: rotate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), scale 0.4s ease;
+}
+
+.hobby-stamps li:nth-child(even) img {
+  rotate: 4deg;
+}
+
+.hobby-stamps li:hover img {
+  rotate: 0deg;
+  scale: 1.08;
+}
+
+.hobby-stamps span {
+  font-family: 'Yuji Mai', serif;
+  font-size: 1rem;
+  color: #5b2d6b;
+}
+
+@media (max-width: 699px) {
+  .hobby-stamps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .club {
+    padding: 34px 20px;
+  }
+}
+
+/* wheels: a card arriving at the front wiggles a little */
+.wheel-card.pop > * {
+  animation: wiggle 0.75s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.wheel-card.pop > *:nth-child(2) { animation-delay: 0.05s; }
+.wheel-card.pop > *:nth-child(3) { animation-delay: 0.1s; }
+.wheel-card.pop > *:nth-child(4) { animation-delay: 0.15s; }
+.wheel-card.pop > *:nth-child(n + 5) { animation-delay: 0.2s; }
+
+.wheel-card.pop > .stamp {
+  animation: stamp-in 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both;
+}
+
+@keyframes wiggle {
+  0% { rotate: -3deg; translate: 0 6px; }
+  35% { rotate: 2.2deg; translate: 0 -2px; }
+  65% { rotate: -1deg; translate: 0 0; }
+  100% { rotate: 0deg; translate: 0 0; }
+}
+
+@keyframes stamp-in {
+  0% { scale: 1.5; opacity: 0; rotate: -20deg; }
+  60% { scale: 0.94; opacity: 1; rotate: 6deg; }
+  100% { scale: 1; opacity: 1; rotate: 0deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-card.pop > *,
+  .wheel-card.pop > .stamp {
+    animation: none;
+  }
+}
+
+/* phones: the cross-stitch motifs shrink and fade so text stays readable */
+@media (max-width: 699px) {
+  .stitches img {
+    width: min(var(--w), 15vw);
+    opacity: 0.3;
+  }
+}
+
+
+/* ---------------------------------------------------------------- simple shapes + feathered thumbs */
+/* the header is just the links now, centred */
+.dashnav {
+  justify-content: center;
+}
+
+/* soft flat shapes made of overlapping circles, laid over the card's corner */
+.stamp.shape {
+  top: 18px;
+  right: 22px;
+  width: clamp(70px, 10vw, 110px);
+  height: auto;
+  transform: none;
+  filter: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+.stamp.shape g {
+  fill: var(--tint);
+  opacity: 0.42;
+}
+
+.stamp.shape .core {
+  fill: #fff;
+  opacity: 0.9;
+}
+
+.comp-card > :not(.stamp) {
+  position: relative;
+  z-index: 1;
+}
+
+/* thumbnails melt softly into the card instead of having hard edges */
+.comp-card-media .comp-thumb {
+  border: 0 !important;
+  border-radius: 18px;
+  box-shadow: none;
+  background: transparent;
+  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%);
+}
+
+.comp-card-media .comp-thumb:hover,
+.comp-card-media .comp-thumb:focus-visible {
+  box-shadow: none;
+}
+
+@media (max-width: 699px) {
+  .stamp.shape {
+    top: 12px;
+    right: 14px;
+    width: 64px;
+  }
+}
+
+/* the shapes float over the card surface (never block taps) */
+.comp-card > .stamp.shape {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* phones: a smaller shape over the picture's softly faded corner */
+@media (max-width: 699px) {
+  .stamp.shape {
+    top: 10px;
+    right: 12px;
+    width: 52px;
+  }
+}
+
+/* lace frames are back; the soft shapes now sit behind the thumbnail,
+   bigger and tilted, peeking out from its top-right corner */
+.comp-card-media {
+  isolation: isolate;
+}
+
+.comp-card-media > .stamp.shape {
+  position: absolute;
+  top: -42px;
+  right: -36px;
+  left: auto;
+  bottom: auto;
+  width: clamp(120px, 15vw, 170px);
+  z-index: -1;
+  rotate: 14deg;
+  pointer-events: none;
+}
+
+.comp-card-media > .stamp.shape g {
+  opacity: 0.55;
+}
+
+.comp-card-media .comp-thumb {
+  /* a gentler feather inside the lace */
+  -webkit-mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 70%, transparent 100%);
+}
+
+.comp-card-soon {
+  position: relative;
+}
+
+@media (max-width: 699px) {
+  .comp-card-media > .stamp.shape {
+    top: -28px;
+    right: -18px;
+    width: 104px;
+  }
+}
+
+.wheel-card.pop .comp-card-media > .stamp {
+  animation: stamp-in 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-card.pop .comp-card-media > .stamp {
+    animation: none;
+  }
+}
+
+/* peek out further past the lace's corner; the tilt lives in transform so
+   the pop animation (which uses rotate/scale) doesn't undo it */
+.comp-card-media > .stamp.shape {
+  top: -70px;
+  right: -64px;
+  width: clamp(140px, 16vw, 190px);
+  rotate: none;
+  transform: rotate(16deg);
+}
+
+@media (max-width: 699px) {
+  .comp-card-media > .stamp.shape {
+    top: -40px;
+    right: -30px;
+    width: 118px;
+  }
+}
+
+.comp-card-media > .stamp.shape g {
+  opacity: 0.72;
+}
+
+/* about half of each shape peeks out past the lace corner */
+.comp-card-media > .stamp.shape {
+  top: -96px;
+  right: -92px;
+}
+
+@media (max-width: 699px) {
+  .comp-card-media > .stamp.shape {
+    top: -52px;
+    right: -40px;
+    width: 112px;
+  }
+}
+
+/* phones: the card fills the screen, so the shape peeks above the lace
+   rather than off the side */
+@media (max-width: 699px) {
+  .comp-card-media > .stamp.shape {
+    top: -64px;
+    right: 4px;
+    width: 104px;
+  }
+  .comp-card {
+    margin-top: 40px;
+  }
+}
+
+/* keep the shapes inside the card itself (parts reaching past a spinning
+   3D card don't always paint): give the card room above the picture */
+@media (max-width: 699px) {
+  .comp-card {
+    margin-top: 0;
+    padding-top: 66px;
+  }
+  .comp-card-media > .stamp.shape {
+    top: -58px;
+    right: 2px;
+    width: 100px;
+  }
+}
+
+/* desktop: same idea - room above the picture inside the card */
+@media (min-width: 700px) {
+  .comp-card {
+    padding-top: 74px;
+    align-items: start;
+  }
+  .comp-card-media > .stamp.shape {
+    top: -66px;
+    right: -54px;
+    width: clamp(130px, 14vw, 168px);
+  }
+}
+
+@media (min-width: 700px) {
+  .comp-card {
+    padding-top: 100px;
+  }
+  .comp-card-media > .stamp.shape {
+    top: -96px;
+    right: -66px;
+    width: 172px;
+  }
+}
+
+
+/* ================================================================
+   Competitions as zine spreads: patterned half + cream text half
+   ================================================================ */
+.comp-card {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  padding: 0 !important;
+  overflow: hidden;           /* nothing pokes outside the card */
+  border-radius: 22px;
+  background: #fff8f1;
+}
+
+.comp-panel {
+  position: relative;
+  order: -1;
+  display: grid;
+  place-items: center;
+  padding: 44px 34px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.comp-card-text {
+  align-self: center;
+  padding: 34px 32px 30px;
+}
+
+.comp-card-text p {
+  font-size: 0.9rem;
+}
+
+/* the four patterns, after the zine pages */
+.panel-stripes {
+  background: repeating-linear-gradient(90deg, #8ea468 0 22px, #f4c6d4 22px 44px);
+}
+
+.panel-dots {
+  background: radial-gradient(circle, #6b3a45 1.6px, transparent 2px) 0 0 / 14px 14px, #f7d3de;
+}
+
+.panel-cream {
+  background: repeating-linear-gradient(90deg, #f3c2d0 0 10px, #fbe3ea 10px 20px);
+}
+
+.panel-green {
+  background: radial-gradient(circle, #b33c74 3.2px, transparent 3.8px) 0 0 / 30px 30px, #9fae6c;
+}
+
+/* the shape sits behind the lace-framed slide, inside the panel */
+.comp-panel > .stamp.shape {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  left: auto;
+  bottom: auto;
+  width: 46%;
+  max-width: 190px;
+  z-index: 0;
+  transform: rotate(16deg);
+  rotate: none;
+  pointer-events: none;
+}
+
+.comp-panel > .stamp.shape g {
+  opacity: 0.8;
+}
+
+.comp-panel > .comp-card-media {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.comp-panel > .comp-card-media > .stamp {
+  display: none;
+}
+
+.comp-card-soon {
+  background: rgba(255, 248, 241, 0.85);
+}
+
+.wheel-card.pop .comp-panel > .stamp {
+  animation: stamp-in 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-card.pop .comp-panel > .stamp {
+    animation: none;
+  }
+}
+
+@media (max-width: 699px) {
+  .comp-card {
+    grid-template-columns: 1fr;
+  }
+  .comp-panel {
+    padding: 30px 26px;
+  }
+  .comp-card-text {
+    padding: 22px 22px 24px;
+  }
+  .comp-panel > .stamp.shape {
+    width: 36%;
+    top: 8px;
+    right: 8px;
+  }
+}
+
+/* ================================================================
+   Market dashboard: a bigger notebook page that holds the whole wheel
+   ================================================================ */
+.notepage {
+  width: min(1320px, calc(100vw - 48px));
+  margin-left: 50%;
+  translate: -50% 0;
+  overflow: hidden;          /* the wheel stays on the page */
+}
+
+.notepage > .eyebrow,
+.notepage > h2,
+.notepage > .lede,
+.notepage > .markets-status {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.notepage > .eyebrow {
+  display: grid;
+  margin-left: max(0px, calc((100% - 1080px) / 2));
+}
+
+.notepage > h2 {
+  display: block;
+}
+
+@media (max-width: 699px) {
+  .notepage {
+    width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 699px) {
+  .comp-panel {
+    padding: 40px 30px;
+  }
 }

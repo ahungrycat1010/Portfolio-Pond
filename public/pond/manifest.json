@@ -411,27 +411,5 @@
   "file": "floor.webp",
   "w": 2048,
   "h": 1143
- },
- "garden": {
-  "boulder1": {
-   "file": "garden-boulder1.webp",
-   "w": 600,
-   "h": 599
-  },
-  "boulder2": {
-   "file": "garden-boulder2.webp",
-   "w": 600,
-   "h": 448
-  },
-  "boulder3": {
-   "file": "garden-boulder3.webp",
-   "w": 600,
-   "h": 443
-  },
-  "pagoda": {
-   "file": "garden-pagoda.webp",
-   "w": 760,
-   "h": 751
-  }
  }
 }

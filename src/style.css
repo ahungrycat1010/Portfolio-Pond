@@ -1765,3 +1765,75 @@ body.day .chg.is-down::first-letter { color: #c04848; }
     opacity: 0.3;
   }
 }
+
+
+/* ---------------------------------------------------------------- simple shapes + feathered thumbs */
+/* the header is just the links now, centred */
+.dashnav {
+  justify-content: center;
+}
+
+/* soft flat shapes made of overlapping circles, laid over the card's corner */
+.stamp.shape {
+  top: 18px;
+  right: 22px;
+  width: clamp(70px, 10vw, 110px);
+  height: auto;
+  transform: none;
+  filter: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+.stamp.shape g {
+  fill: var(--tint);
+  opacity: 0.42;
+}
+
+.stamp.shape .core {
+  fill: #fff;
+  opacity: 0.9;
+}
+
+.comp-card > :not(.stamp) {
+  position: relative;
+  z-index: 1;
+}
+
+/* thumbnails melt softly into the card instead of having hard edges */
+.comp-card-media .comp-thumb {
+  border: 0 !important;
+  border-radius: 18px;
+  box-shadow: none;
+  background: transparent;
+  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%);
+}
+
+.comp-card-media .comp-thumb:hover,
+.comp-card-media .comp-thumb:focus-visible {
+  box-shadow: none;
+}
+
+@media (max-width: 699px) {
+  .stamp.shape {
+    top: 12px;
+    right: 14px;
+    width: 64px;
+  }
+}
+
+/* the shapes float over the card surface (never block taps) */
+.comp-card > .stamp.shape {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* phones: a smaller shape over the picture's softly faded corner */
+@media (max-width: 699px) {
+  .stamp.shape {
+    top: 10px;
+    right: 12px;
+    width: 52px;
+  }
+}

@@ -36,7 +36,7 @@ The pieces in `public/pond/` were generated with Higgsfield, seen from directly 
 - **Layout**: the koi pond is the landing screen. Below it, a sticky header (market dashboard · projects · competitions · beyond finance, with a scalloped edge) highlights the section you are reading. Headings use the Yuji Mai font, and each section has its own look:
   - **01 Market dashboard**: a torn notebook page (punched holes, grid paper) on a cherry band, with the market cards on a 3D wheel (`src/wheel.js`).
   - **02 Projects**: candy stripes behind the sliding panels (`src/slider.js`).
-  - **03 Competitions**: pink, with cross-stitch deer, bunnies, cherries, bows, butterflies and hearts behind the wheel. Thumbnails sit in a lace frame (`src/lace.js`), and each card has a stamp (sakura, bunny, cake, cat). Slides are in `public/slides/`.
+  - **03 Competitions**: pink, with cross-stitch deer, bunnies, cherries, bows, butterflies and hearts behind the wheel. Thumbnails fade softly at the edges, and each card has a simple shape made of soft overlapping circles (flower, bunny, cake, cat). Slides are in `public/slides/`.
   - **04 Beyond finance**: a lavender band with a scalloped club card, hobby stamps (cats, bouldering, baking, cooking) and a cake decorating station (`src/cake.js`).
   - **Wheels**: a card's contents wiggle as it spins to the front.
 - **Market data**:

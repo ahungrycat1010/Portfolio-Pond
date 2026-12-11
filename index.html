@@ -31,11 +31,25 @@
     <div class="interlude" aria-hidden="true"></div>
 
     <main class="content">
-      <!-- Placeholder copy: replace the cards below with your own projects, notes and hobbies. -->
-      <section id="projects" class="section" aria-labelledby="projects-title">
+      <section id="markets" class="section" aria-labelledby="markets-title">
         <p class="eyebrow">01</p>
+        <h2 id="markets-title">markets</h2>
+        <p class="lede">Stocks, FX and policy rates in Indonesia, the UK and Hong Kong.</p>
+        <p id="markets-status" class="markets-status" aria-live="polite">loading market data…</p>
+        <div id="markets-cards" class="markets"></div>
+      </section>
+
+      <section id="industrials" class="section" aria-labelledby="industrials-title">
+        <p class="eyebrow">02</p>
+        <h2 id="industrials-title">industrials</h2>
+        <p class="lede">Oil, energy and defence: the prices behind energy bills, inflation and budgets.</p>
+        <div id="industrials-cards" class="markets"></div>
+      </section>
+
+      <section id="projects" class="section" aria-labelledby="projects-title">
+        <p class="eyebrow">03</p>
         <h2 id="projects-title">projects</h2>
-        <p class="lede">Things I’ve built, analysed and shipped.</p>
+        <p class="lede">Things I’ve vibecoded.</p>
         <div class="cards projects">
           <article class="card">
             <span class="tag">vibecoding</span>
@@ -43,20 +57,37 @@
             <p>My homepage: a WebGL pond with AI-generated koi that bend as they swim, live market data and a few hidden secrets, built by vibecoding with Claude and Higgsfield.</p>
           </article>
           <article class="card">
-            <span class="tag">open-source agent</span>
+            <span class="tag">vibecoding · open-source agent</span>
             <h3>ScoutKin</h3>
             <p>A local, open-source AI agent I developed to scout for companies that need talent, research them and draft personalised cold emails, so my outreach is targeted instead of scattered.</p>
             <a class="card-link" href="https://scoutkin.vercel.app/#view-overview" target="_blank" rel="noopener noreferrer">try ScoutKin ↗</a>
           </article>
-          <details class="card comps">
-            <summary>
-              <span class="tag">finance</span>
-              <span class="comps-head">
-                <h3>Competitions</h3>
-                <svg class="chev" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </span>
-              <p>Investment, M&amp;A and strategy case competitions, with the slides we presented.</p>
-            </summary>
+        </div>
+      </section>
+
+      <section id="competitions" class="section" aria-labelledby="competitions-title">
+        <p class="eyebrow">04</p>
+        <h2 id="competitions-title">competitions</h2>
+        <p class="lede">M&amp;A, investment, LBO and case competitions, with the slides we presented.</p>
+        <div class="comp-groups">
+          <div class="comp-group" id="comp-ma">
+            <h3 class="comp-group-title">M&amp;A</h3>
+            <ol class="comp-list">
+              <li class="comp">
+                <a class="comp-thumb" href="./slides/capitox-2026-edwards-artivion.pdf" download aria-label="Download slides">
+                  <img src="./slides/thumbs/capitox.webp" alt="Title slide: proposed acquisition of Artivion by Edwards Lifesciences" width="800" height="598" loading="lazy" decoding="async" />
+                </a>
+                <div class="comp-body">
+                <p class="comp-meta">Oxford · 2026</p>
+                <h4>Capitox 2026 Oxford International M&amp;A Open</h4>
+                <p>Developed a comprehensive M&amp;A proposal evaluating Edwards Lifesciences’ acquisition of Artivion. The project involved industry research, strategic fit analysis, DCF valuation, comparable company and precedent transaction analysis, synergy modelling, and post-acquisition integration planning, culminating in an investment banking-style pitch deck.</p>
+                <a class="card-link" href="./slides/capitox-2026-edwards-artivion.pdf" download>download slides ↗</a>
+                </div>
+              </li>
+            </ol>
+          </div>
+          <div class="comp-group" id="comp-investment">
+            <h3 class="comp-group-title">investment</h3>
             <ol class="comp-list">
               <li class="comp">
                 <a class="comp-thumb" href="./slides/umushroom-2026-long-dachshund-partners.pdf" download aria-label="Download slides">
@@ -69,17 +100,17 @@
                 <a class="card-link" href="./slides/umushroom-2026-long-dachshund-partners.pdf" download>download slides ↗</a>
                 </div>
               </li>
-              <li class="comp">
-                <a class="comp-thumb" href="./slides/capitox-2026-edwards-artivion.pdf" download aria-label="Download slides">
-                  <img src="./slides/thumbs/capitox.webp" alt="Title slide: proposed acquisition of Artivion by Edwards Lifesciences" width="800" height="598" loading="lazy" decoding="async" />
-                </a>
-                <div class="comp-body">
-                <p class="comp-meta">Oxford · 2026</p>
-                <h4>Capitox 2026 Oxford International M&amp;A Open</h4>
-                <p>Developed a comprehensive M&amp;A proposal evaluating Edwards Lifesciences’ acquisition of Artivion. The project involved industry research, strategic fit analysis, DCF valuation, comparable company and precedent transaction analysis, synergy modelling, and post-acquisition integration planning, culminating in an investment banking-style pitch deck.</p>
-                <a class="card-link" href="./slides/capitox-2026-edwards-artivion.pdf" download>download slides ↗</a>
-                </div>
-              </li>
+            </ol>
+          </div>
+          <div class="comp-group" id="comp-lbo">
+            <h3 class="comp-group-title">LBO</h3>
+            <ol class="comp-list">
+              <li class="comp comp-empty"><p class="comp-meta">coming soon</p></li>
+            </ol>
+          </div>
+          <div class="comp-group" id="comp-case">
+            <h3 class="comp-group-title">case competitions</h3>
+            <ol class="comp-list">
               <li class="comp">
                 <a class="comp-thumb" href="./slides/kai-ideation-2025-world-class-kai.pdf" download aria-label="Download slides">
                   <img src="./slides/thumbs/kai.webp" alt="Title slide: Strategi World-Class KAI" width="800" height="474" loading="lazy" decoding="async" />
@@ -92,20 +123,12 @@
                 </div>
               </li>
             </ol>
-          </details>
+          </div>
         </div>
       </section>
 
-      <section id="market-views" class="section" aria-labelledby="market-title">
-        <p class="eyebrow">02</p>
-        <h2 id="market-title">market views</h2>
-        <p class="lede">Stocks, FX, oil, rates and the decisions moving them in Indonesia, the UK and Hong Kong.</p>
-        <p id="markets-status" class="markets-status" aria-live="polite">loading market data…</p>
-        <div id="markets" class="markets"></div>
-      </section>
-
       <section id="beyond-finance" class="section" aria-labelledby="beyond-title">
-        <p class="eyebrow">03</p>
+        <p class="eyebrow">05</p>
         <h2 id="beyond-title">beyond finance</h2>
         <p class="lede">The things I love when I’m not looking at markets.</p>
         <ul class="chips">

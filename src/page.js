@@ -4,7 +4,7 @@
 import { glideTo } from './scroll.js';
 
 const down = document.getElementById('down');
-const stops = ['projects', 'market-views', 'beyond-finance'].map((id) => document.getElementById(id));
+const stops = ['markets', 'industrials', 'projects', 'competitions', 'beyond-finance'].map((id) => document.getElementById(id));
 
 function nextStop() {
   const edge = innerHeight * 0.35; // a section counts as "reached" once its top passes here

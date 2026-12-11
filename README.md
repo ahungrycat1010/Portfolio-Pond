@@ -33,7 +33,7 @@ The pieces in `public/pond/` were generated with Higgsfield, seen from directly 
 
 ## Page content
 
-- **Projects**: cards in `index.html`. The Competitions card opens to show each competition with a download link for its slides (`public/slides/`). There's a comment where the ScoutKin link goes.
-- **Market views**:
+- **Sections, in order**: markets, industrials, projects (vibecoding), competitions (grouped into M&A, investment, LBO and case competitions, each with slide downloads from `public/slides/`), beyond finance. All are in `index.html`.
+- **Markets and industrials**:
   - Prices for stocks, FX, oil, energy and defence come from `public/data/markets.json`. `npm run markets` refreshes the file locally (behind a proxy, prefix it with `NODE_USE_ENV_PROXY=1`). `.github/workflows/markets.yml` refreshes it every 30 minutes on weekdays once the workflow is on the default branch.
-  - Policy rates, government and central-bank decisions, and the industrials notes are written by hand in `src/market-notes.js`. Each item has an optional `take` field for your own view.
+  - Policy rates and the industrials notes are written by hand in `src/market-notes.js`. Each country has an optional `take` field for your own view.

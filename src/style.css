@@ -240,7 +240,7 @@ body {
 .content .chips,
 .content a,
 .content .footer,
-.content .decision,
+.content .comp-group,
 .content .markets-status,
 .content h2,
 .content .lede {
@@ -573,6 +573,40 @@ body {
 
 .comp p {
   max-width: 80ch;
+}
+
+/* competitions, grouped by type */
+.comp-groups {
+  display: grid;
+  gap: 18px;
+}
+
+.comp-group {
+  padding: 22px 22px 6px;
+  border-radius: 20px;
+  border: 1px solid var(--pill-line);
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.comp-group-title {
+  margin: 0 0 4px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 1.7rem;
+  color: var(--title-to);
+}
+
+.comp-group .comp-list {
+  margin-top: 8px;
+}
+
+.comp-empty {
+  display: block;
+  color: var(--ink-soft);
 }
 
 /* ---------------------------------------------------------------- market views */

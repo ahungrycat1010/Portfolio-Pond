@@ -7,8 +7,9 @@ const PILLS = [
   { koi: 'kohaku', label: 'linkedin ↗', href: LINKEDIN },
   { koi: 'tancho', label: 'connect with me ↗', href: LINKEDIN },
   { koi: 'skyblue', label: 'say hi ↗', href: LINKEDIN },
+  { koi: 'pink', label: 'markets ↓', href: '#markets' },
   { koi: 'gold', label: 'projects ↓', href: '#projects' },
-  { koi: 'pink', label: 'market views ↓', href: '#market-views' },
+  { koi: 'sanke', label: 'competitions ↓', href: '#competitions' },
   { koi: 'platinum', label: 'beyond finance ↓', href: '#beyond-finance' },
   { koi: 'shusui', label: 'github ↗', href: GITHUB },
 ];
@@ -376,7 +377,7 @@ async function start() {
     let rng = 11;
     const rnd = () => ((rng = (rng * 16807) % 2147483647) / 2147483647);
     const keepClear = [...document.querySelectorAll(
-      '.section > .eyebrow, .section > h2, .section > .lede, .markets-status, .subhead, .chips, .footer')]
+      '.section > .eyebrow, .section > h2, .section > .lede, .markets-status, .chips, .footer')]
       .map((el) => {
         const r = el.getBoundingClientRect();
         return { l: r.left - 14, r: r.right + 14, t: r.top + scrollY - 14, b: r.bottom + scrollY + 14 };

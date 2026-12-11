@@ -14,7 +14,7 @@ const SELECTORS = [
   '.markets-status',
   '.cards > *',
   '.industrials',
-  '.comp-group-title',
+  '.slider',
   '.comp',
   '.chips li',
   '.footer',

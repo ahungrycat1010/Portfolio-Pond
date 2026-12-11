@@ -241,6 +241,7 @@ body {
 .content a,
 .content .footer,
 .content .comp-group,
+.content .slider,
 .content .markets-status,
 .content h2,
 .content .lede {
@@ -573,6 +574,226 @@ body {
 
 .comp p {
   max-width: 80ch;
+}
+
+/* ---------------------------------------------------------------- sliding panels */
+.slider {
+  --strip: 84px;
+  display: flex;
+  gap: 12px;
+  height: clamp(420px, 62vh, 540px);
+  pointer-events: auto;
+}
+
+.slide {
+  position: relative;
+  flex: 1 1 0;
+  min-width: var(--strip);
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--pill-line);
+  background: color-mix(in srgb, var(--bg) 58%, var(--tint) 42%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: flex-grow 0.75s cubic-bezier(0.65, 0, 0.35, 1), background-color var(--fade) ease;
+}
+
+.slide.is-open {
+  flex-grow: 9;
+  cursor: default;
+}
+
+/* the strip: the whole panel is the button while it is folded */
+.slide-tab {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0 22px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 0.35s ease;
+}
+
+.slide.is-open .slide-tab {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.slide-tab:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ink-soft);
+  border-radius: 22px;
+}
+
+.slide-num {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--ink-soft);
+}
+
+.slide-name {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+
+/* the open content keeps a fixed width so it doesn't reflow while the
+   panel slides; the panel simply reveals more of it */
+.slide-body {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--open-w, 760px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.slide.is-open .slide-body {
+  opacity: 1;
+  transition: opacity 0.55s ease 0.3s;
+}
+
+.slide-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+  height: 100%;
+  padding: 28px 30px;
+  overflow: auto;
+}
+
+.slide-media .comp-thumb {
+  aspect-ratio: 4 / 3;
+}
+
+.slide-art {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 0;
+}
+
+.slide-art img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.35));
+  transform: scale(0.92) rotate(-8deg);
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s;
+}
+
+.slide.is-open .slide-art img {
+  transform: none;
+}
+
+.slide-text h4 {
+  margin: 0.5rem 0 0.5rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.slide-text p {
+  margin: 0;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.slide-text .comp-meta {
+  margin-bottom: 0.2rem;
+}
+
+.slide-soon {
+  grid-column: 1 / -1;
+  max-width: 46ch;
+}
+
+/* phones: the panels stack, and the open one unfolds downwards */
+@media (max-width: 699px) {
+  .slider {
+    flex-direction: column;
+    height: auto;
+    gap: 10px;
+  }
+
+  .slide {
+    flex: none;
+    min-width: 0;
+  }
+
+  .slide-tab {
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    width: 100%;
+    padding: 16px 20px;
+  }
+
+  .slide.is-open .slide-tab {
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .slide-name {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+
+  .slide-body {
+    position: static;
+    width: auto;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s ease;
+  }
+
+  .slide.is-open .slide-body {
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.5s ease 0.2s;
+  }
+
+  .slide-inner {
+    min-height: 0;
+    overflow: hidden;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 0 20px;
+    height: auto;
+  }
+
+  .slide.is-open .slide-inner {
+    padding-bottom: 22px;
+  }
+
+  .slide-art img {
+    max-height: 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide-body,
+  .slide-tab,
+  .slide-art img {
+    transition: none !important;
+  }
 }
 
 /* competitions, grouped by type */

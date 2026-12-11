@@ -63,8 +63,17 @@ function setup(root) {
     layout();
   }
 
+  // data-uniform: every card gets the height of the tallest one
+  function equalize() {
+    if (!root.hasAttribute('data-uniform')) return;
+    cards.forEach((c) => (c.style.height = ''));
+    const h = Math.max(0, ...cards.map((c) => c.offsetHeight));
+    cards.forEach((c) => (c.style.height = `${h}px`));
+  }
+
   function rebuild() {
     cards = [...track.querySelectorAll('.wheel-card')];
+    equalize();
     dots.innerHTML = '';
     cards.forEach((c, k) => {
       const b = document.createElement('button');
@@ -136,7 +145,7 @@ function setup(root) {
   }, { passive: false });
 
   if (reduced) root.classList.add('is-reduced');
-  new ResizeObserver(() => layout()).observe(stage);
+  new ResizeObserver(() => { equalize(); layout(); }).observe(stage);
   wheels.set(root, { rebuild });
   rebuild();
 }

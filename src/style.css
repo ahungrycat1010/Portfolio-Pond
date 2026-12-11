@@ -1837,3 +1837,140 @@ body.day .chg.is-down::first-letter { color: #c04848; }
     width: 52px;
   }
 }
+
+/* lace frames are back; the soft shapes now sit behind the thumbnail,
+   bigger and tilted, peeking out from its top-right corner */
+.comp-card-media {
+  isolation: isolate;
+}
+
+.comp-card-media > .stamp.shape {
+  position: absolute;
+  top: -42px;
+  right: -36px;
+  left: auto;
+  bottom: auto;
+  width: clamp(120px, 15vw, 170px);
+  z-index: -1;
+  rotate: 14deg;
+  pointer-events: none;
+}
+
+.comp-card-media > .stamp.shape g {
+  opacity: 0.55;
+}
+
+.comp-card-media .comp-thumb {
+  /* a gentler feather inside the lace */
+  -webkit-mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 78% at 50% 50%, #000 70%, transparent 100%);
+}
+
+.comp-card-soon {
+  position: relative;
+}
+
+@media (max-width: 699px) {
+  .comp-card-media > .stamp.shape {
+    top: -28px;
+    right: -18px;
+    width: 104px;
+  }
+}
+
+.wheel-card.pop .comp-card-media > .stamp {
+  animation: stamp-in 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-card.pop .comp-card-media > .stamp {
+    animation: none;
+  }
+}
+
+/* peek out further past the lace's corner; the tilt lives in transform so
+   the pop animation (which uses rotate/scale) doesn't undo it */
+.comp-card-media > .stamp.shape {
+  top: -70px;
+  right: -64px;
+  width: clamp(140px, 16vw, 190px);
+  rotate: none;
+  transform: rotate(16deg);
+}
+
+@media (max-width: 699px) {
+  .comp-card-media > .stamp.shape {
+    top: -40px;
+    right: -30px;
+    width: 118px;
+  }
+}
+
+.comp-card-media > .stamp.shape g {
+  opacity: 0.72;
+}
+
+/* about half of each shape peeks out past the lace corner */
+.comp-card-media > .stamp.shape {
+  top: -96px;
+  right: -92px;
+}
+
+@media (max-width: 699px) {
+  .comp-card-media > .stamp.shape {
+    top: -52px;
+    right: -40px;
+    width: 112px;
+  }
+}
+
+/* phones: the card fills the screen, so the shape peeks above the lace
+   rather than off the side */
+@media (max-width: 699px) {
+  .comp-card-media > .stamp.shape {
+    top: -64px;
+    right: 4px;
+    width: 104px;
+  }
+  .comp-card {
+    margin-top: 40px;
+  }
+}
+
+/* keep the shapes inside the card itself (parts reaching past a spinning
+   3D card don't always paint): give the card room above the picture */
+@media (max-width: 699px) {
+  .comp-card {
+    margin-top: 0;
+    padding-top: 66px;
+  }
+  .comp-card-media > .stamp.shape {
+    top: -58px;
+    right: 2px;
+    width: 100px;
+  }
+}
+
+/* desktop: same idea - room above the picture inside the card */
+@media (min-width: 700px) {
+  .comp-card {
+    padding-top: 74px;
+    align-items: start;
+  }
+  .comp-card-media > .stamp.shape {
+    top: -66px;
+    right: -54px;
+    width: clamp(130px, 14vw, 168px);
+  }
+}
+
+@media (min-width: 700px) {
+  .comp-card {
+    padding-top: 100px;
+  }
+  .comp-card-media > .stamp.shape {
+    top: -96px;
+    right: -66px;
+    width: 172px;
+  }
+}

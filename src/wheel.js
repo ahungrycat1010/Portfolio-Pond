@@ -39,6 +39,12 @@ function setup(root) {
       c.style.zIndex = String(100 - Math.round(ad * 10));
       c.style.visibility = ad > 2.6 ? 'hidden' : 'visible';
       const front = ad < 0.5;
+      // a card arriving at the front gives a little wiggle
+      if (front && !c.classList.contains('is-front') && offset === 0 && !reduced) {
+        c.classList.remove('pop');
+        void c.offsetWidth;
+        c.classList.add('pop');
+      }
       c.classList.toggle('is-front', front);
       c.setAttribute('aria-hidden', String(!front));
       c.inert = !front;

@@ -1485,3 +1485,283 @@ body.day .chg.is-down::first-letter { color: #c04848; }
 .noscript a {
   color: var(--ink);
 }
+
+/* ================================================================
+   Section personalities (each section its own little world)
+   ================================================================ */
+
+/* Yuji Mai for headings, the header name and the hobby labels */
+.section h2,
+.dashnav-brand {
+  font-family: 'Yuji Mai', 'Cormorant Garamond', Georgia, serif;
+  font-style: normal;
+  letter-spacing: 0.01em;
+}
+
+.section h2 {
+  font-size: clamp(2.3rem, 6.2vw, 4.2rem);
+  line-height: 1.15;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--h2, #6b3347);
+  filter: none;
+}
+
+.dashnav-brand {
+  font-size: 1.35rem;
+  color: #8a1e33;
+}
+
+/* a scalloped edge under the sticky header */
+.dashnav::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+  background: radial-gradient(circle at 10px 0, rgba(251, 227, 234, 0.92) 9.5px, transparent 10px) 0 0 / 20px 10px repeat-x;
+  pointer-events: none;
+}
+
+/* section numbers sit in a sage heart, like a hand-cut sticker */
+.num-heart {
+  display: inline-grid;
+  place-items: center;
+  width: 58px;
+  height: 52px;
+  margin: 0 0 0.6rem;
+  padding-bottom: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90'%3E%3Cpath d='M50 86 C20 64 2 46 4 26 C6 10 20 2 33 4 C42 6 47 12 50 20 C53 12 58 6 67 4 C80 2 94 10 96 26 C98 46 80 64 50 86 Z' fill='%234f6b57'/%3E%3C/svg%3E") center / contain no-repeat;
+  color: #f6b8c8;
+  font-family: 'Yuji Mai', serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  transform: rotate(-8deg);
+  text-shadow: none;
+}
+
+/* full-bleed coloured bands behind each section */
+.band {
+  position: relative;
+  isolation: isolate;
+  padding-top: 11vh;
+  padding-bottom: 11vh;
+}
+
+.band::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -2;
+  background: var(--band, transparent);
+}
+
+/* 01 market dashboard: a torn notebook page on a cherry band */
+.band-cherry {
+  --band: #b8324a;
+  --h2: #8a1e33;
+}
+
+.notepage {
+  position: relative;
+  padding: 58px clamp(20px, 4vw, 48px) 40px;
+  border-radius: 6px 6px 18px 18px;
+  background:
+    linear-gradient(rgba(226, 122, 158, 0.16) 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(90deg, rgba(226, 122, 158, 0.16) 1px, transparent 1px) 0 0 / 26px 26px,
+    #fff8f1;
+  box-shadow: 0 20px 50px rgba(80, 10, 25, 0.28);
+}
+
+/* the punched holes left where the page was torn off the spiral */
+.notepage-holes {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 12px;
+  height: 30px;
+  background: radial-gradient(circle at 50% 50%, #b8324a 12.5px, transparent 13.5px) 0 0 / 44px 30px repeat-x;
+}
+
+.notepage .markets-status {
+  margin-top: -0.6rem;
+}
+
+/* 02 projects: candy stripes */
+.band-stripes {
+  --band: repeating-linear-gradient(90deg, #f6b3c6 0 30px, #fdebf1 30px 64px);
+  --h2: #9c2f52;
+}
+
+.band-stripes .section h2,
+.band-stripes > h2,
+.band-stripes > .lede {
+  text-shadow: 0 2px 0 #fdebf1;
+}
+
+.band-stripes > h2,
+.band-stripes > .lede,
+.band-stripes > .num-heart {
+  position: relative;
+}
+
+.band-stripes > .lede {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: rgba(253, 235, 241, 0.85);
+}
+
+/* 03 competitions: pink with cross-stitch motifs scattered behind */
+.band-pink {
+  --band: #fbd6e1;
+  --h2: #a93a62;
+}
+
+.stitches {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.stitches img {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: min(var(--w), 22vw);
+  height: auto;
+  rotate: var(--r);
+  scale: var(--flip, 1) 1;
+  opacity: 0.5;
+}
+
+/* lace around the competition thumbnails */
+[data-lace] {
+  position: relative;
+}
+
+[data-lace] > .comp-thumb {
+  position: relative;
+  z-index: 1;
+}
+
+/* 04 beyond finance: lavender band, scalloped club card */
+.band-lavender {
+  --band: #c9c3f3;
+  --h2: #5b2d6b;
+  padding-top: calc(11vh + 18px);
+}
+
+/* a checkerboard ribbon where the lavender begins */
+.band-lavender::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
+  top: 0;
+  height: 18px;
+  z-index: -1;
+  background: repeating-conic-gradient(#8a1e33 0 25%, #f6b3c6 0 50%) 0 0 / 18px 18px;
+}
+
+.club {
+  position: relative;
+  padding: clamp(36px, 5vw, 64px);
+}
+
+.club > .bf-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.hobby-stamps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hobby-stamps li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.hobby-stamps img {
+  width: 100%;
+  max-width: 110px;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(91, 45, 107, 0.2));
+  rotate: -5deg;
+  transition: rotate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1), scale 0.4s ease;
+}
+
+.hobby-stamps li:nth-child(even) img {
+  rotate: 4deg;
+}
+
+.hobby-stamps li:hover img {
+  rotate: 0deg;
+  scale: 1.08;
+}
+
+.hobby-stamps span {
+  font-family: 'Yuji Mai', serif;
+  font-size: 1rem;
+  color: #5b2d6b;
+}
+
+@media (max-width: 699px) {
+  .hobby-stamps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .club {
+    padding: 34px 20px;
+  }
+}
+
+/* wheels: a card arriving at the front wiggles a little */
+.wheel-card.pop > * {
+  animation: wiggle 0.75s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.wheel-card.pop > *:nth-child(2) { animation-delay: 0.05s; }
+.wheel-card.pop > *:nth-child(3) { animation-delay: 0.1s; }
+.wheel-card.pop > *:nth-child(4) { animation-delay: 0.15s; }
+.wheel-card.pop > *:nth-child(n + 5) { animation-delay: 0.2s; }
+
+.wheel-card.pop > .stamp {
+  animation: stamp-in 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both;
+}
+
+@keyframes wiggle {
+  0% { rotate: -3deg; translate: 0 6px; }
+  35% { rotate: 2.2deg; translate: 0 -2px; }
+  65% { rotate: -1deg; translate: 0 0; }
+  100% { rotate: 0deg; translate: 0 0; }
+}
+
+@keyframes stamp-in {
+  0% { scale: 1.5; opacity: 0; rotate: -20deg; }
+  60% { scale: 0.94; opacity: 1; rotate: 6deg; }
+  100% { scale: 1; opacity: 1; rotate: 0deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-card.pop > *,
+  .wheel-card.pop > .stamp {
+    animation: none;
+  }
+}
+
+/* phones: the cross-stitch motifs shrink and fade so text stays readable */
+@media (max-width: 699px) {
+  .stitches img {
+    width: min(var(--w), 15vw);
+    opacity: 0.3;
+  }
+}

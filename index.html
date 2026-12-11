@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Nunito:wght@300;400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Nunito:wght@300;400&family=Yuji+Mai&display=swap"
       rel="stylesheet"
     />
     <link rel="preload" href="./pond/floor.webp" as="image" type="image/webp" />
@@ -29,16 +29,34 @@
     <nav class="dashnav" aria-label="Sections">
       <a class="dashnav-brand" href="#top">callista</a>
       <div class="dashnav-links">
-        <a href="#projects">projects</a>
         <a href="#markets">market dashboard</a>
+        <a href="#projects">projects</a>
         <a href="#competitions">competitions</a>
         <a href="#beyond-finance">beyond finance</a>
       </div>
     </nav>
 
     <main class="content">
-      <section id="projects" class="section" aria-labelledby="projects-title">
-        <p class="eyebrow">01</p>
+      <section id="markets" class="section band band-cherry" aria-labelledby="markets-title">
+        <div class="notepage">
+          <div class="notepage-holes" aria-hidden="true"></div>
+          <p class="eyebrow num-heart">01</p>
+          <h2 id="markets-title">market dashboard</h2>
+          <p class="lede">Stocks, FX and policy rates in Indonesia, the UK and Hong Kong, plus oil, energy and defence. Spin the wheel.</p>
+          <p id="markets-status" class="markets-status" aria-live="polite">loading market data…</p>
+          <div class="wheel" data-wheel>
+            <div class="wheel-stage"><div class="wheel-track" id="markets-cards"></div></div>
+          <div class="wheel-controls">
+            <button class="wheel-btn wheel-prev" type="button" aria-label="Previous">←</button>
+            <div class="wheel-dots" role="tablist"></div>
+            <button class="wheel-btn wheel-next" type="button" aria-label="Next">→</button>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects" class="section band band-stripes" aria-labelledby="projects-title">
+        <p class="eyebrow num-heart">02</p>
         <h2 id="projects-title">projects</h2>
         <p class="lede">Things I’ve vibecoded. Tap a panel to slide it open.</p>
         <div class="slider" data-slider>
@@ -78,23 +96,18 @@
         </div>
       </section>
 
-      <section id="markets" class="section" aria-labelledby="markets-title">
-        <p class="eyebrow">02</p>
-        <h2 id="markets-title">market dashboard</h2>
-        <p class="lede">Stocks, FX and policy rates in Indonesia, the UK and Hong Kong, plus oil, energy and defence. Spin the wheel.</p>
-        <p id="markets-status" class="markets-status" aria-live="polite">loading market data…</p>
-        <div class="wheel" data-wheel>
-          <div class="wheel-stage"><div class="wheel-track" id="markets-cards"></div></div>
-        <div class="wheel-controls">
-          <button class="wheel-btn wheel-prev" type="button" aria-label="Previous">←</button>
-          <div class="wheel-dots" role="tablist"></div>
-          <button class="wheel-btn wheel-next" type="button" aria-label="Next">→</button>
+      <section id="competitions" class="section band band-pink" aria-labelledby="competitions-title">
+        <div class="stitches" aria-hidden="true">
+          <img src="./pond/stitch-deer.webp" alt="" style="--x: 3%; --y: 6%; --w: 120px; --r: -6deg" loading="lazy" />
+          <img src="./pond/stitch-cherry.webp" alt="" style="--x: 86%; --y: 3%; --w: 110px; --r: 8deg" loading="lazy" />
+          <img src="./pond/stitch-bunny.webp" alt="" style="--x: 90%; --y: 58%; --w: 100px; --r: -4deg" loading="lazy" />
+          <img src="./pond/stitch-heart.webp" alt="" style="--x: 1%; --y: 62%; --w: 84px; --r: 10deg" loading="lazy" />
+          <img src="./pond/stitch-bow.webp" alt="" style="--x: 46%; --y: 92%; --w: 96px; --r: -3deg" loading="lazy" />
+          <img src="./pond/stitch-butterfly.webp" alt="" style="--x: 62%; --y: 2%; --w: 90px; --r: 12deg" loading="lazy" />
+          <img src="./pond/stitch-deer.webp" alt="" style="--x: 78%; --y: 90%; --w: 90px; --r: 4deg; --flip: -1" loading="lazy" />
+          <img src="./pond/stitch-cherry.webp" alt="" style="--x: 12%; --y: 93%; --w: 80px; --r: -10deg" loading="lazy" />
         </div>
-        </div>
-      </section>
-
-      <section id="competitions" class="section" aria-labelledby="competitions-title">
-        <p class="eyebrow">03</p>
+        <p class="eyebrow num-heart">03</p>
         <h2 id="competitions-title">competitions</h2>
         <p class="lede">M&amp;A, investment, LBO and case competitions, with the slides we presented.</p>
         <div class="wheel" data-wheel>
@@ -108,7 +121,7 @@
                 <p>Developed a comprehensive M&amp;A proposal evaluating Edwards Lifesciences’ acquisition of Artivion. The project involved industry research, strategic fit analysis, DCF valuation, comparable company and precedent transaction analysis, synergy modelling, and post-acquisition integration planning, culminating in an investment banking-style pitch deck.</p>
                 <a class="card-link" href="./slides/capitox-2026-edwards-artivion.pdf" download>download slides ↗</a>
             </div>
-            <div class="comp-card-media"><a class="comp-thumb" href="./slides/capitox-2026-edwards-artivion.pdf" download aria-label="Download slides">
+            <div class="comp-card-media" data-lace><a class="comp-thumb" href="./slides/capitox-2026-edwards-artivion.pdf" download aria-label="Download slides">
                   <img src="./slides/thumbs/capitox.webp" alt="Title slide: proposed acquisition of Artivion by Edwards Lifesciences" width="800" height="598" loading="lazy" decoding="async" />
                 </a></div>
           </article>
@@ -121,7 +134,7 @@
                 <p>Participated in the UMushroom UK Investment Competition 2026, co-managing a £100,000 simulated investment portfolio through earnings-driven strategies, macroeconomic analysis and risk management. Our team outperformed the S&amp;P 500 benchmark by 4.47 percentage points, ranking among the top 30 out of 850 teams globally and top 2 at the University of Manchester. We presented our investment strategy and portfolio performance at the regional final.</p>
                 <a class="card-link" href="./slides/umushroom-2026-long-dachshund-partners.pdf" download>download slides ↗</a>
             </div>
-            <div class="comp-card-media"><a class="comp-thumb" href="./slides/umushroom-2026-long-dachshund-partners.pdf" download aria-label="Download slides">
+            <div class="comp-card-media" data-lace><a class="comp-thumb" href="./slides/umushroom-2026-long-dachshund-partners.pdf" download aria-label="Download slides">
                   <img src="./slides/thumbs/umushroom.webp" alt="Title slide: Long Dachshund Partners, UK Investment Competition 2026" width="800" height="452" loading="lazy" decoding="async" />
                 </a></div>
           </article>
@@ -144,7 +157,7 @@
                 <p>Participated in an international case competition hosted by Kereta Api Indonesia (KAI), Indonesia’s national railway company. Conducted industry research, competitor benchmarking, strategic analysis and financial modelling to develop innovative growth strategies, assess implementation risks and financial feasibility, and present actionable solutions to industry professionals.</p>
                 <a class="card-link" href="./slides/kai-ideation-2025-world-class-kai.pdf" download>download slides ↗</a>
             </div>
-            <div class="comp-card-media"><a class="comp-thumb" href="./slides/kai-ideation-2025-world-class-kai.pdf" download aria-label="Download slides">
+            <div class="comp-card-media" data-lace><a class="comp-thumb" href="./slides/kai-ideation-2025-world-class-kai.pdf" download aria-label="Download slides">
                   <img src="./slides/thumbs/kai.webp" alt="Title slide: Strategi World-Class KAI" width="800" height="474" loading="lazy" decoding="async" />
                 </a></div>
           </article>
@@ -157,41 +170,43 @@
         </div>
       </section>
 
-      <section id="beyond-finance" class="section" aria-labelledby="beyond-title">
-        <div class="bf-grid">
-          <div class="bf-text">
-            <p class="eyebrow">04</p>
-            <h2 id="beyond-title">beyond finance</h2>
-            <p class="lede">The things I love when I’m not looking at markets.</p>
-            <ul class="chips">
-              <li>vibe coding</li>
-              <li>cats</li>
-              <li>baking</li>
-              <li>bouldering</li>
-            </ul>
-          </div>
-          <div class="cake-station" data-cake>
-            <p class="cake-bubble">tap for a swirl, drag for a line</p>
-            <canvas class="cake-canvas" aria-label="A cake to decorate: tap to pipe a swirl, drag to pipe a line"></canvas>
-            <div class="cake-tools">
-              <div class="cake-colors" aria-label="Cream colour">
-              <button type="button" class="cake-color" data-color="#fffaf0" style="--c: #fffaf0" aria-label="vanilla cream" aria-pressed="false"></button>
-              <button type="button" class="cake-color is-on" data-color="#f6b8c8" style="--c: #f6b8c8" aria-label="strawberry cream" aria-pressed="true"></button>
-              <button type="button" class="cake-color" data-color="#7a4a35" style="--c: #7a4a35" aria-label="chocolate cream" aria-pressed="false"></button>
-              <button type="button" class="cake-color" data-color="#a9cf8f" style="--c: #a9cf8f" aria-label="matcha cream" aria-pressed="false"></button>
-              <button type="button" class="cake-color" data-color="#f5dc7a" style="--c: #f5dc7a" aria-label="lemon cream" aria-pressed="false"></button>
-              </div>
-              <div class="cake-sizes" aria-label="Piping size">
-                <button type="button" class="cake-size" data-size="0.7" aria-pressed="false">S</button>
-                <button type="button" class="cake-size is-on" data-size="1" aria-pressed="true">M</button>
-                <button type="button" class="cake-size" data-size="1.35" aria-pressed="false">L</button>
-              </div>
-              <div class="cake-actions">
-                <button type="button" class="cake-undo" aria-label="Undo">↺</button>
-                <button type="button" class="cake-clear">new cake</button>
+      <section id="beyond-finance" class="section band band-lavender" aria-labelledby="beyond-title">
+        <div class="club" data-scallop>
+          <div class="bf-grid">
+            <div class="bf-text">
+              <p class="eyebrow num-heart">04</p>
+              <h2 id="beyond-title">beyond finance</h2>
+              <p class="lede">The things I love when I’m not looking at markets.</p>
+              <ul class="hobby-stamps">
+              <li><img src="./pond/stamp-cat.webp" alt="" width="256" height="260" loading="lazy" /><span>cats</span></li>
+              <li><img src="./pond/stamp-bouldering.webp" alt="" width="256" height="260" loading="lazy" /><span>bouldering</span></li>
+              <li><img src="./pond/stamp-cake.webp" alt="" width="256" height="260" loading="lazy" /><span>baking</span></li>
+              <li><img src="./pond/stamp-cooking.webp" alt="" width="256" height="260" loading="lazy" /><span>cooking</span></li>
+              </ul>
+            </div>
+            <div class="cake-station" data-cake>
+              <p class="cake-bubble">tap for a swirl, drag for a line</p>
+              <canvas class="cake-canvas" aria-label="A cake to decorate: tap to pipe a swirl, drag to pipe a line"></canvas>
+              <div class="cake-tools">
+                <div class="cake-colors" aria-label="Cream colour">
+                <button type="button" class="cake-color" data-color="#fffaf0" style="--c: #fffaf0" aria-label="vanilla cream" aria-pressed="false"></button>
+                <button type="button" class="cake-color is-on" data-color="#f6b8c8" style="--c: #f6b8c8" aria-label="strawberry cream" aria-pressed="true"></button>
+                <button type="button" class="cake-color" data-color="#7a4a35" style="--c: #7a4a35" aria-label="chocolate cream" aria-pressed="false"></button>
+                <button type="button" class="cake-color" data-color="#a9cf8f" style="--c: #a9cf8f" aria-label="matcha cream" aria-pressed="false"></button>
+                <button type="button" class="cake-color" data-color="#f5dc7a" style="--c: #f5dc7a" aria-label="lemon cream" aria-pressed="false"></button>
+                </div>
+                <div class="cake-sizes" aria-label="Piping size">
+                  <button type="button" class="cake-size" data-size="0.7" aria-pressed="false">S</button>
+                  <button type="button" class="cake-size is-on" data-size="1" aria-pressed="true">M</button>
+                  <button type="button" class="cake-size" data-size="1.35" aria-pressed="false">L</button>
+                </div>
+                <div class="cake-actions">
+                  <button type="button" class="cake-undo" aria-label="Undo">↺</button>
+                  <button type="button" class="cake-clear">new cake</button>
+                </div>
               </div>
             </div>
-          </div>
+            </div>
         </div>
       </section>
 
@@ -217,6 +232,7 @@
     <script type="module" src="./src/slider.js"></script>
     <script type="module" src="./src/wheel.js"></script>
     <script type="module" src="./src/cake.js"></script>
+    <script type="module" src="./src/lace.js"></script>
     <script type="module" src="./src/main.js"></script>
     <script type="module" src="./src/markets.js"></script>
   </body>

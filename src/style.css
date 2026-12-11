@@ -1974,3 +1974,152 @@ body.day .chg.is-down::first-letter { color: #c04848; }
     width: 172px;
   }
 }
+
+
+/* ================================================================
+   Competitions as zine spreads: patterned half + cream text half
+   ================================================================ */
+.comp-card {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  align-items: stretch;
+  padding: 0 !important;
+  overflow: hidden;           /* nothing pokes outside the card */
+  border-radius: 22px;
+  background: #fff8f1;
+}
+
+.comp-panel {
+  position: relative;
+  order: -1;
+  display: grid;
+  place-items: center;
+  padding: 44px 34px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.comp-card-text {
+  align-self: center;
+  padding: 34px 32px 30px;
+}
+
+.comp-card-text p {
+  font-size: 0.9rem;
+}
+
+/* the four patterns, after the zine pages */
+.panel-stripes {
+  background: repeating-linear-gradient(90deg, #8ea468 0 22px, #f4c6d4 22px 44px);
+}
+
+.panel-dots {
+  background: radial-gradient(circle, #6b3a45 1.6px, transparent 2px) 0 0 / 14px 14px, #f7d3de;
+}
+
+.panel-cream {
+  background: repeating-linear-gradient(90deg, #f3c2d0 0 10px, #fbe3ea 10px 20px);
+}
+
+.panel-green {
+  background: radial-gradient(circle, #b33c74 3.2px, transparent 3.8px) 0 0 / 30px 30px, #9fae6c;
+}
+
+/* the shape sits behind the lace-framed slide, inside the panel */
+.comp-panel > .stamp.shape {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  left: auto;
+  bottom: auto;
+  width: 46%;
+  max-width: 190px;
+  z-index: 0;
+  transform: rotate(16deg);
+  rotate: none;
+  pointer-events: none;
+}
+
+.comp-panel > .stamp.shape g {
+  opacity: 0.8;
+}
+
+.comp-panel > .comp-card-media {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.comp-panel > .comp-card-media > .stamp {
+  display: none;
+}
+
+.comp-card-soon {
+  background: rgba(255, 248, 241, 0.85);
+}
+
+.wheel-card.pop .comp-panel > .stamp {
+  animation: stamp-in 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) 0.15s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-card.pop .comp-panel > .stamp {
+    animation: none;
+  }
+}
+
+@media (max-width: 699px) {
+  .comp-card {
+    grid-template-columns: 1fr;
+  }
+  .comp-panel {
+    padding: 30px 26px;
+  }
+  .comp-card-text {
+    padding: 22px 22px 24px;
+  }
+  .comp-panel > .stamp.shape {
+    width: 36%;
+    top: 8px;
+    right: 8px;
+  }
+}
+
+/* ================================================================
+   Market dashboard: a bigger notebook page that holds the whole wheel
+   ================================================================ */
+.notepage {
+  width: min(1320px, calc(100vw - 48px));
+  margin-left: 50%;
+  translate: -50% 0;
+  overflow: hidden;          /* the wheel stays on the page */
+}
+
+.notepage > .eyebrow,
+.notepage > h2,
+.notepage > .lede,
+.notepage > .markets-status {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+.notepage > .eyebrow {
+  display: grid;
+  margin-left: max(0px, calc((100% - 1080px) / 2));
+}
+
+.notepage > h2 {
+  display: block;
+}
+
+@media (max-width: 699px) {
+  .notepage {
+    width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 699px) {
+  .comp-panel {
+    padding: 40px 30px;
+  }
+}

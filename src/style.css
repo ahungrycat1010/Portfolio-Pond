@@ -87,15 +87,15 @@ body {
   pointer-events: none;
 }
 
-/* the water sits behind the whole page and stays put while you scroll */
+/* the koi pond fills the landing screen and scrolls away with it */
 #pond {
-  position: fixed;
+  position: absolute;
   left: 0;
   top: 0;
   width: 100%;
-  height: 100vh;
-  height: 100lvh;
+  height: 100%;
   display: block;
+  pointer-events: auto;
   touch-action: pan-y; /* vertical swipes scroll the page; taps still reach the pond */
   cursor: default;
   opacity: 0;
@@ -158,7 +158,7 @@ body {
 }
 
 .pills {
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
@@ -218,22 +218,410 @@ body {
   box-shadow: 0 0 0 2px var(--pill-line);
 }
 
-/* a short stretch of still water between the koi pond and the pebbles */
-.interlude {
-  height: 45vh;
-  height: 45svh;
+/* ---------------------------------------------------------------- pastel pages
+   Below the pond everything sits on plain pastel pink, in its own light
+   palette, whatever the pond's night / day / rose mode is. */
+body {
+  background: #fbe3ea;
+}
+
+.content,
+.dashnav,
+.down {
+  --ink: #4b2a36;
+  --ink-soft: rgba(75, 42, 54, 0.72);
+  --glow: transparent;
+  --pill-bg: rgba(255, 255, 255, 0.72);
+  --pill-line: rgba(75, 42, 54, 0.16);
+  --bg: #fbe3ea;
+  --card: rgba(255, 255, 255, 0.66);
+  --title-from: #6b3347;
+  --title-to: #e27a9e;
+  color: var(--ink);
+}
+
+.content .card,
+.content .chips li,
+.content .comp-group,
+.content .decision {
+  background: rgba(255, 255, 255, 0.66);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 10px 30px rgba(170, 90, 115, 0.12);
+}
+
+.content .chg.is-up::first-letter { color: #2f8a5f; }
+.content .chg.is-down::first-letter { color: #c4466a; }
+
+/* ---------------------------------------------------------------- dashboard header */
+.dashnav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px max(24px, calc((100% - 1080px) / 2));
+  background: rgba(251, 227, 234, 0.82);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--pill-line);
+}
+
+.dashnav-brand {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--title-from);
+  text-decoration: none;
+}
+
+.dashnav-links {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dashnav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.dashnav-links a {
+  flex: none;
+  padding: 7px 14px 8px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dashnav-links a:hover,
+.dashnav-links a:focus-visible {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.6);
+  outline: none;
+}
+
+.dashnav-links a.is-active {
+  color: #fff;
+  background: #e27a9e;
+}
+
+@media (max-width: 699px) {
+  .dashnav {
+    padding: 10px 16px;
+  }
+  .dashnav-brand {
+    display: none;
+  }
+  .dashnav-links a {
+    padding: 6px 11px 7px;
+    font-size: 0.85rem;
+  }
+}
+
+.section {
+  scroll-margin-top: 64px;
+}
+
+/* ---------------------------------------------------------------- the wheel */
+.wheel {
+  position: relative;
+  pointer-events: auto;
+}
+
+.wheel-stage {
+  position: relative;
+  perspective: 1800px;
+  perspective-origin: 50% 40%;
+  overflow: visible;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wheel-track {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.wheel-card {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(460px, 82vw);
+  margin: 0;
+  backface-visibility: hidden;
+  transition: transform 0.8s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.6s ease;
+  cursor: pointer;
+}
+
+.wheel-card.is-front {
+  cursor: auto;
+}
+
+.wheel.is-dragging .wheel-card,
+.wheel.is-reduced .wheel-card {
+  transition: none;
+}
+
+.wheel-card .tag {
+  margin-bottom: 0.4rem;
+}
+
+.wheel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.wheel-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--pill-line);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.wheel-btn:hover,
+.wheel-btn:focus-visible {
+  background: #fff;
+  outline: none;
+}
+
+.wheel-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.wheel-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(75, 42, 54, 0.22);
+  cursor: pointer;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.wheel-dot.is-on {
+  width: 24px;
+  border-radius: 999px;
+  background: #e27a9e;
+}
+
+/* competitions on the wheel: text left, slide thumbnail right, stamp corner */
+.comp-card {
+  width: min(820px, 88vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 26px;
+  align-items: center;
+  padding: 30px 30px 28px;
+  border-radius: 24px;
+  border: 1px solid var(--pill-line);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 14px 40px rgba(170, 90, 115, 0.16);
+}
+
+.comp-card-text h4 {
+  margin: 0.35rem 0 0.5rem;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+.comp-card-text p {
+  margin: 0;
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.comp-card-text .comp-meta {
+  margin-top: 0.4rem;
+}
+
+.comp-card-media .comp-thumb {
+  aspect-ratio: 4 / 3;
+}
+
+.comp-card-soon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  border: 1px dashed var(--pill-line);
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.stamp {
+  position: absolute;
+  top: -22px;
+  right: -14px;
+  width: 92px;
+  height: auto;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 6px 10px rgba(120, 60, 80, 0.22));
   pointer-events: none;
+}
+
+@media (max-width: 699px) {
+  .comp-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 24px 20px 22px;
+  }
+  .comp-card-media {
+    order: -1;
+  }
+  .stamp {
+    width: 70px;
+    top: -16px;
+    right: -8px;
+  }
+}
+
+/* ---------------------------------------------------------------- beyond finance + cake */
+.bf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+  gap: 40px;
+  align-items: start;
+}
+
+.cake-station {
+  position: relative;
+  padding: 22px 22px 18px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #fff6f0, #fbe9dd);
+  border: 1px solid var(--pill-line);
+  box-shadow: 0 16px 44px rgba(170, 90, 115, 0.18);
+  pointer-events: auto;
+}
+
+.cake-bubble {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 8px 14px;
+  border-radius: 14px 14px 14px 4px;
+  background: #fff;
+  font-size: 0.9rem;
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgba(170, 90, 115, 0.12);
+}
+
+.cake-canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  cursor: crosshair;
+  border-radius: 50%;
+}
+
+.cake-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.cake-colors,
+.cake-sizes,
+.cake-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cake-color {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: var(--c);
+  box-shadow: 0 0 0 1px var(--pill-line);
+  cursor: pointer;
+}
+
+.cake-color.is-on {
+  box-shadow: 0 0 0 3px #c96b4b;
+}
+
+.cake-sizes {
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(75, 42, 54, 0.08);
+}
+
+.cake-size,
+.cake-undo,
+.cake-clear {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.cake-size.is-on {
+  background: #4b2a36;
+  color: #fff;
+}
+
+.cake-undo,
+.cake-clear {
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--pill-line);
+}
+
+.cake-clear {
+  background: #c96b4b;
+  color: #fff;
+  box-shadow: none;
+}
+
+@media (max-width: 799px) {
+  .bf-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------------------------------------------------------------- content */
 .content {
   position: relative;
   z-index: 1;
-  max-width: 1080px;
-  margin: 0 auto;
   padding: 4vh 24px 18vh;
-  /* empty water between cards still takes taps, ripples and koi-gathering */
-  pointer-events: none;
+  /* the wheels' side cards may reach past the screen edge: clip them here
+     rather than letting the page grow sideways on phones */
+  overflow-x: clip;
+}
+
+.content > section,
+.content > footer {
+  max-width: 1080px;
+  margin-inline: auto;
 }
 
 .content .card,

@@ -7,8 +7,8 @@ const PILLS = [
   { koi: 'kohaku', label: 'linkedin ↗', href: LINKEDIN },
   { koi: 'tancho', label: 'connect with me ↗', href: LINKEDIN },
   { koi: 'skyblue', label: 'say hi ↗', href: LINKEDIN },
-  { koi: 'pink', label: 'markets ↓', href: '#markets' },
   { koi: 'gold', label: 'projects ↓', href: '#projects' },
+  { koi: 'pink', label: 'market dashboard ↓', href: '#markets' },
   { koi: 'sanke', label: 'competitions ↓', href: '#competitions' },
   { koi: 'platinum', label: 'beyond finance ↓', href: '#beyond-finance' },
   { koi: 'shusui', label: 'github ↗', href: GITHUB },
@@ -211,18 +211,11 @@ async function start() {
   const moon = { x: 0, y: 0, r: 20 };
   let unit = 200; // base koi length
 
-  // The page is one long garden seen from above. Positions below are in
-  // world (page) pixels: screen y = world y - scrollY.
+  // The pond fills the landing screen and scrolls away with it, so all
+  // positions are in pond (hero) pixels. The shader's ground map is kept
+  // all-water and never stills.
+  const scrollY = 0;
   const world = { shoreY: 1e6, stillA: 1e6, stillB: 1e6 };
-  const garden = { ready: false, tex: {}, boulders: [], pagoda: null };
-  const interlude = document.querySelector('.interlude');
-  Promise.all(Object.entries(manifest.garden || {}).map(([name, g]) =>
-    loadTexture(g.file).then((t) => (garden.tex[name] = { ...g, tex: t.tex }))))
-    .then(() => {
-      garden.ready = true;
-      layoutWorld();
-    })
-    .catch((e) => console.warn('garden art unavailable', e));
 
   const koi = manifest.koi.map((m, i) => ({
     m,
@@ -328,7 +321,6 @@ async function start() {
         k.speed = unit * 0.2;
       });
     }
-    layoutWorld();
     firstLayout = false;
     const hr = hero.getBoundingClientRect();
     const r = [...welcome.children].map((c) => c.getBoundingClientRect());
@@ -336,77 +328,6 @@ async function start() {
       l: Math.min(...r.map((q) => q.left)) - hr.left - 12, r: Math.max(...r.map((q) => q.right)) - hr.left + 12,
       t: Math.min(...r.map((q) => q.top)) - hr.top - 14, b: Math.max(...r.map((q) => q.bottom)) - hr.top + 14,
     };
-  }
-
-  function layoutWorld() {
-    const top = (el) => el.getBoundingClientRect().top + scrollY;
-    const bf = document.getElementById('beyond-finance');
-    if (!bf || !interlude || !W) return;
-    const iTop = top(interlude);
-    const iH = interlude.offsetHeight;
-    // the koi pond is the landing screen; below it the water stills over a
-    // short stretch and meets the pebble ground
-    world.shoreY = iTop + iH;
-    world.stillA = H * 0.7;
-    world.stillB = Math.max(world.stillA + 1, iTop + iH * 0.5);
-    if (!garden.ready) return;
-    const T = garden.tex;
-    const small = W < 700;
-    const doc = document.documentElement.scrollHeight;
-
-    // the pagoda on its stone platform, on the right by "beyond finance"
-    const bfTop = top(bf);
-    // the pagoda sits to the right of the "beyond finance" heading
-    const h2 = bf.querySelector('h2');
-    const h2Mid = h2 ? top(h2) + h2.offsetHeight / 2 : bfTop + H * 0.2;
-    // the stone platform is wider than the roof, so the whole piece is a bit larger
-    const ps = small ? clamp(W * 0.46, 160, 240) : clamp(Math.min(W, H) * 0.52, 210, 460);
-    const pg = {
-      f: T.pagoda,
-      x: small ? W - ps * 0.26 : W - ps * 0.55,
-      y: small ? h2Mid - ps * 0.3 : h2Mid + ps * 0.2,
-      size: ps, rot: 0, kind: 'pagoda',
-    };
-    garden.pagoda = pg;
-
-    // mossy boulders of all sizes scattered anywhere over the pebbles and the
-    // still water. Cards are frosted glass, so a boulder may sit behind one,
-    // but never behind plain text (headings, intros, hobbies, footer).
-    const base = clamp(Math.min(W, H) * (small ? 0.3 : 0.2), 100, 240);
-    const names = ['boulder1', 'boulder2', 'boulder3'];
-    let rng = 11;
-    const rnd = () => ((rng = (rng * 16807) % 2147483647) / 2147483647);
-    const keepClear = [...document.querySelectorAll(
-      '.section > .eyebrow, .section > h2, .section > .lede, .markets-status, .chips, .footer')]
-      .map((el) => {
-        const r = el.getBoundingClientRect();
-        return { l: r.left - 14, r: r.right + 14, t: r.top + scrollY - 14, b: r.bottom + scrollY + 14 };
-      });
-    const hitsText = (x, y, rad) => keepClear.some((q) =>
-      x + rad > q.l && x - rad < q.r && y + rad > q.t && y - rad < q.b);
-    const out = [];
-    const clearOf = (x, y, rad) =>
-      Math.hypot(x - pg.x, y - pg.y) > ps * 0.58 + rad &&
-      out.every((o) => Math.hypot(o.x - x, o.y - y) > (o.size + rad * 2) * 0.48);
-    let y = H * 0.95;
-    while (y < doc) {
-      const size = base * (0.35 + rnd() * 0.95); // small rocks up to big boulders
-      const rad = size * 0.42;
-      for (let tries = 0; tries < 10; tries++) {
-        const x = -size * 0.15 + rnd() * (W + size * 0.3);
-        const yy = y + (rnd() - 0.5) * base * 0.6;
-        if (hitsText(x, yy, rad) || !clearOf(x, yy, rad)) continue;
-        out.push({ f: T[names[Math.floor(rnd() * 3)]], x, y: yy, size, rot: rnd() * 6.28, kind: 'boulder' });
-        break;
-      }
-      y += base * (0.32 + rnd() * 0.5);
-    }
-    // a couple gathered at the pagoda's foot
-    for (const [dx, dy, sc, rot, name] of [[-0.58, 0.4, 0.5, 0.9, 'boulder2'], [0.02, 0.66, 0.4, 5.2, 'boulder3']]) {
-      const x = pg.x + ps * dx, yy = pg.y + ps * dy;
-      if (!hitsText(x, yy, base * sc * 0.42)) out.push({ f: T[name], x, y: yy, size: base * sc, rot, kind: 'boulder' });
-    }
-    garden.boulders = out;
   }
 
   // ---------------------------------------------------------------- interaction
@@ -827,38 +748,25 @@ async function start() {
     gl.uniform1f(V.uMoonPulse, reduced ? 0 : (Math.sin(time * 0.8) * 0.5 + 0.5) * 0.25);
     gl.uniform3fv(V.uVignette, pal.vignette);
     gl.uniform1f(V.uVignetteAmt, pal.vigAmt);
-    // the water is fixed behind the whole page: the calm patch follows the
-    // welcome words as they scroll away, and a soft veil settles over the
-    // pond while reading the sections below
-    const sy = scrollY;
-    if (textRect) gl.uniform4f(V.uCalm, (textRect.l + textRect.r) / 2, (textRect.t + textRect.b) / 2 - sy, (textRect.r - textRect.l) * 0.62, (textRect.b - textRect.t) * 0.85);
-    gl.uniform1f(V.uVeil, clamp(sy / (H * 0.8), 0, 1));
+    // a calm, hazed patch of water behind the welcome words
+    if (textRect) gl.uniform4f(V.uCalm, (textRect.l + textRect.r) / 2, (textRect.t + textRect.b) / 2, (textRect.r - textRect.l) * 0.62, (textRect.b - textRect.t) * 0.85);
+    gl.uniform1f(V.uVeil, 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // 3. the garden: boulders, then things floating on the water, then the pagoda
+    // 3. things floating on the surface
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    if (garden.ready) {
-      const ground = garden.boulders;
-      drawSprites(ground, pal, true);
-      drawSprites(ground, pal, false);
-    }
     drawSprites(petals, pal, false);
     drawSprites(pads, pal, false);
     drawSprites(lotus, pal, false);
-    if (garden.ready) {
-      const above = [garden.pagoda].filter(Boolean);
-      drawSprites(above, pal, true);
-      drawSprites(above, pal, false);
-    }
   }
 
   const placed = [];
   let pillsAway = false;
   function placePills() {
     placed.length = 0;
-    // tags belong to the pond's front page; they slip away once you scroll
-    const away = scrollY > H * 0.35;
+    // tags ride the koi on the landing pond, which scrolls away with the page
+    const away = false;
     if (away !== pillsAway) {
       pillsAway = away;
       pillLayer.classList.toggle('away', away);
@@ -938,9 +846,9 @@ async function start() {
   }
 
   // only animate while the pond is on screen and the tab is visible
-  let running = true;
+  let running = true, onScreen = true;
   function updateRunning() {
-    const should = !document.hidden;
+    const should = onScreen && !document.hidden;
     if (should === running) return;
     running = should;
     if (should) {
@@ -949,9 +857,12 @@ async function start() {
     } else cancelAnimationFrame(raf);
   }
   document.addEventListener('visibilitychange', updateRunning);
+  new IntersectionObserver(([e]) => {
+    onScreen = e.isIntersecting;
+    updateRunning();
+  }).observe(hero);
 
   resize();
-  new ResizeObserver(() => layoutWorld()).observe(document.body);
   document.fonts?.ready.then(() => {
     koi.forEach((k) => (k.pillW = 0));
     resize();
@@ -970,8 +881,7 @@ async function start() {
     tap,
     setDay,
     setRose,
-    get moon() { return { ...moon, y: moon.y - scrollY }; },
-    get world() { return { ...world }; },
+    get moon() { return { ...moon }; },
     get state() { return { dayT, roseT, pal: lastPal }; },
     get lotus() { return lotus.map((l) => ({ x: l.x, y: l.y })); },
     get koi() { return koi.map((k) => ({ x: k.x, y: k.y, angle: k.angle, angVel: k.angVel, speed: k.speed, L: k.L, sx: k.sx, sy: k.sy, target: k.target, pill: !!k.pill })); },

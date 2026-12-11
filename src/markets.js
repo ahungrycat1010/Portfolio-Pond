@@ -1,12 +1,11 @@
-// "markets" and "industrials": live-ish prices from public/data/markets.json (refreshed by
+// The market dashboard: live-ish prices from public/data/markets.json (refreshed by
 // scripts/update-markets.mjs on a schedule) plus hand-curated rates and
 // notes from market-notes.js. FX falls back to Frankfurter (ECB rates,
 // callable straight from the browser) when the data file is more than a day old.
 import { COUNTRIES, INDUSTRIALS } from './market-notes.js';
-import { reveal } from './reveal.js';
+import { refreshWheel } from './wheel.js';
 
 const root = document.getElementById('markets-cards');
-const indRoot = document.getElementById('industrials-cards');
 const status = document.getElementById('markets-status');
 const asset = (p) => new URL(p, document.baseURI).href;
 const REFRESH_MS = 5 * 60 * 1000;
@@ -84,38 +83,32 @@ function rateRow(r) {
 
 function render(data) {
   const q = (k) => (data.quotes[k] ? { ...data.quotes[k], key: k } : null);
+  // one card per country and per industrial segment, all on the wheel
   const countries = COUNTRIES.map((c) => `
-    <article class="card market">
+    <article class="wheel-card card market" aria-label="${c.name}">
+      <span class="tag">markets</span>
       <h3>${c.name}</h3>
       ${row('Stocks', q(c.index))}
       ${row('FX', q(c.fx))}
       ${rateRow(c.rate)}
       ${c.take ? `<p class="take"><em>my take:</em> ${c.take}</p>` : ''}
     </article>`).join('');
+  const industrials = INDUSTRIALS.map((g) => `
+    <article class="wheel-card card market" aria-label="${g.name}">
+      <span class="tag">industrials</span>
+      <h3>${g.name}</h3>
+      ${g.rows.map(([label, key]) => row(label, q(key))).join('')}
+      <p class="mnote">${g.note}</p>
+    </article>`).join('');
 
-  const oil = `
-    <article class="card market industrials">
-      <div class="ind-grid">${INDUSTRIALS.map((g) => `
-        <div class="ind-group">
-          <h4>${g.name}</h4>
-          ${g.rows.map(([label, key]) => row(label, q(key))).join('')}
-          <p class="mnote">${g.note}</p>
-        </div>`).join('')}
-      </div>
-    </article>`;
-
-  root.innerHTML = `<div class="cards market-grid">${countries}</div>`;
-  indRoot.innerHTML = oil;
+  root.innerHTML = countries + industrials;
   wireHover();
-  // fade the tiles in on first load; later refreshes swap in place quietly
-  reveal(root, { instant: rendered });
-  reveal(indRoot, { instant: rendered });
+  refreshWheel(root.closest('[data-wheel]'));
   rendered = true;
 }
 
-// hover / touch a sparkline to read the value on any day
 function wireHover() {
-  document.querySelectorAll('#markets-cards .spark, #industrials-cards .spark').forEach((svg) => {
+  root.querySelectorAll('.spark').forEach((svg) => {
     const h = JSON.parse(decodeURIComponent(svg.dataset.h));
     const rowEl = svg.closest('.mrow');
     const tip = rowEl.querySelector('.mhover');

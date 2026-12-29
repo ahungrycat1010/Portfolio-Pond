@@ -2564,3 +2564,155 @@ body.day .chg.is-down::first-letter { color: #c04848; }
   .lv-can, .lv-sign { transition: none; }
   .lily-vase.watering .lv-drops i, .lily-vase.grown .lv-lilies { animation: none; }
 }
+
+/* ---------------------------------------- watering-can cursor (desktop) */
+.garden-footer.can-mode,
+.garden-footer.can-mode * {
+  cursor: none !important;
+}
+
+.garden-footer.can-mode .lv-can,
+.garden-footer.can-mode .lv-drops {
+  display: none;
+}
+
+.can-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.can-cursor.on {
+  opacity: 1;
+}
+
+/* the spout tip sits on the pointer */
+.can-cursor img {
+  position: absolute;
+  left: -3px;
+  top: -87px;
+  width: 110px;
+  height: auto;
+  transform-origin: 3px 87px;
+  filter: drop-shadow(0 6px 10px rgba(150, 70, 95, 0.25));
+}
+
+.can-cursor.tip img {
+  animation: can-tip 0.45s ease;
+}
+
+@keyframes can-tip {
+  40% { transform: rotate(-22deg); }
+}
+
+.cc-stream {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  width: 4px;
+  height: 70px;
+  border-radius: 4px;
+  background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(191, 224, 243, 0.4));
+  transform-origin: 50% 0;
+  transform: rotate(calc(-1 * var(--tilt, 0deg))) scaleY(0);
+  transition: transform 0.3s ease;
+}
+
+.can-cursor.pour .cc-stream {
+  transform: rotate(calc(-1 * var(--tilt, 0deg))) scaleY(1);
+}
+
+.cc-drops {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: rotate(calc(-1 * var(--tilt, 0deg)));
+  transform-origin: 0 0;
+}
+
+.cc-drops i {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 6px;
+  height: 9px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: linear-gradient(#ffffff, #bfe0f3);
+  opacity: 0;
+}
+
+.can-cursor.pour .cc-drops i {
+  animation: cc-drop 0.5s cubic-bezier(0.5, 0, 1, 1) infinite;
+}
+
+.cc-drops i:nth-child(2) { left: 2px;  animation-delay: 0.12s !important; }
+.cc-drops i:nth-child(3) { left: -7px; animation-delay: 0.25s !important; }
+.cc-drops i:nth-child(4) { left: 5px;  animation-delay: 0.37s !important; }
+
+@keyframes cc-drop {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(80px); }
+}
+
+/* a click spills a splash of water */
+.spill {
+  position: absolute;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.spill i {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 7px;
+  height: 10px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: linear-gradient(#ffffff, #bfe0f3);
+  animation: spill-drop 0.7s cubic-bezier(0.3, 0, 0.9, 1) forwards;
+}
+
+.spill i:nth-child(1) { --dx: -26px; }
+.spill i:nth-child(2) { --dx: -12px; animation-delay: 0.04s; }
+.spill i:nth-child(3) { --dx: 0px;   animation-delay: 0.08s; }
+.spill i:nth-child(4) { --dx: 12px;  animation-delay: 0.05s; }
+.spill i:nth-child(5) { --dx: 24px;  animation-delay: 0.1s; }
+
+@keyframes spill-drop {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), 64px) scale(1); }
+}
+
+.spill b {
+  position: absolute;
+  left: -30px;
+  top: 62px;
+  width: 60px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: rgba(191, 224, 243, 0.35);
+  opacity: 0;
+  transform: scale(0.3);
+  animation: spill-ripple 1s ease-out 0.45s forwards;
+}
+
+@keyframes spill-ripple {
+  0% { opacity: 0.9; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spill i, .spill b, .can-cursor.pour .cc-drops i, .can-cursor.tip img { animation: none; }
+}

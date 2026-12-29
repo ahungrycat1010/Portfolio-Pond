@@ -13,8 +13,7 @@ Use them when styling a new card or restyling an old one.
   frame on black polka dots with red typewriter labels, and a denim tin of photos.
 
 Already used:
-- FOAHK card: the brown page with dotted pixel art, with a tilted snapshot
-  and red typewriter labels from the polka-dot frame card.
+- FOAHK card: the brown page with dotted pixel art (lace frame kept).
 
 Keep to the site palette (pinks, sage, lavender, cream; brown is fine).
 

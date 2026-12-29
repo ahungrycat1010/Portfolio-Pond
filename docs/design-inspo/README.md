@@ -17,3 +17,8 @@ Already used:
   and red typewriter labels from the polka-dot frame card.
 
 Keep to the site palette (pinks, sage, lavender, cream; brown is fine).
+
+Footer:
+- `footer-flowers-corner.jpg`: link columns with flowers growing in one corner.
+- `lilies-pastel.jpg`: soft chalk pastel lilies on pink, brown, sage, blue and cream.
+  Used for the lily footer (pink background, lilies in a vase, a watering can).

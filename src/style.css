@@ -2275,3 +2275,15 @@ body.day .chg.is-down::first-letter { color: #c04848; }
     animation: none;
   }
 }
+
+/* navy grid, for the FOAHK card */
+.panel-navy {
+  background:
+    repeating-linear-gradient(90deg, rgba(224, 188, 122, 0.35) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(0deg, rgba(224, 188, 122, 0.35) 0 2px, transparent 2px 26px),
+    #2a4277;
+}
+
+.comp-card-text .tag + .tag {
+  margin-left: 4px;
+}

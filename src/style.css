@@ -2276,12 +2276,68 @@ body.day .chg.is-down::first-letter { color: #c04848; }
   }
 }
 
-/* brown and pink check, for the FOAHK card */
-.panel-navy {
-  background:
-    repeating-linear-gradient(90deg, rgba(150, 102, 82, 0.32) 0 14px, transparent 14px 28px),
-    repeating-linear-gradient(0deg, rgba(150, 102, 82, 0.32) 0 14px, transparent 14px 28px),
-    #f6dccf;
+/* FOAHK card: brown page with dotted pixel art and a labelled snapshot */
+.panel-dotpix {
+  background: #7b5842;
+}
+
+.panel-dotpix .pixel-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  fill: #f3dccb;
+  opacity: 0.85;
+}
+
+.panel-dotpix .pa-bubble {
+  fill: #f6c9d7;
+}
+
+.comp-card-media.snap {
+  transform: rotate(-2.5deg);
+  margin-bottom: 18%;
+}
+
+.comp-card-media.snap .comp-thumb {
+  display: block;
+  aspect-ratio: auto !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  padding: 6px;
+  background: #fbf4ec;
+  border-radius: 2px;
+  box-shadow: 0 10px 24px rgba(48, 26, 16, 0.35);
+}
+
+.comp-card-media.snap .comp-thumb img {
+  display: block;
+  object-fit: cover;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+
+.snap-label {
+  position: absolute;
+  z-index: 2;
+  padding: 3px 7px;
+  background: #8e2a33;
+  color: #fbeee6;
+  font: 500 11px/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.snap-top {
+  top: -10px;
+  left: -8px;
+}
+
+.snap-bottom {
+  bottom: -10px;
+  right: -8px;
 }
 
 .comp-card-text .tag + .tag {
